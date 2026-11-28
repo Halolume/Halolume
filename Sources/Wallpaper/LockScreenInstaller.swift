@@ -62,12 +62,23 @@ enum LockScreenInstaller {
         LockScreenCatalog.installedIDs(in: try? Data(contentsOf: activeEntries)).contains(LockScreenCatalog.assetID(for: itemID))
     }
 
+    /// Asset ids of our clips in the Aerial catalog.
+    static func installedAssetIDs() -> [String] { LockScreenCatalog.installedIDs(in: try? Data(contentsOf: activeEntries)) }
+
+    /// The Desktop choice (which the lock screen shows) as System Settings stored it; nil when unreadable.
+    static func currentDesktopChoice() -> DesktopChoice? {
+        guard let d = try? Data(contentsOf: indexURL) else { return nil }
+        return DesktopChoiceReader.classify(indexData: d, ourIDs: Set(installedAssetIDs()))
+    }
+
+    static let wallpaperSettingsURL = URL(string: "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension")!
+
     static func hasAnyInstalled() -> Bool {
         if !LockScreenCatalog.installedIDs(in: try? Data(contentsOf: activeEntries)).isEmpty { return true }
         return (try? Data(contentsOf: indexURL)).flatMap { try? LockScreenIndex.decode($0).root }.map { LockScreenIndex.ourIdleCount($0) > 0 } ?? false
     }
 
-    private static let afterInstall = "Added \"%@\" to the Aerial list (4K, 60 fps). It is not selected for you: open System Settings, Wallpaper, scroll to the HapticGlow category under Aerials and pick it as the screen saver, which is what plays on the lock screen. If it does not appear yet, sign out and back in."
+    private static let afterInstall = "Choose %@ under HapticGlow in Wallpaper settings. The lock screen plays it; the desktop keeps the live wallpaper. If it is not listed yet, sign out and back in."
 
     // MARK: Install
 

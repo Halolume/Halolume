@@ -23,6 +23,10 @@ struct WallpaperConfig: Codable, Equatable, Sendable {
     var pauseOnSaver = true
     /// Set the exported still as the system desktop picture so the lock screen and Spaces match.
     var syncLockScreen = true
+    /// Hold the desktop on its still while the session is unlocked; the lock screen plays the Aerial clip.
+    var pauseWhileUnlocked = false
+    /// Keyboard backlight follows the mean luminance of the wallpaper (live frames, or the lock-screen clip while locked).
+    var backlightFollowsVideo = false
     var playlistEnabled = false
     var playlistIDs: [String] = []
     var playlistMinutes = 15
@@ -39,12 +43,15 @@ struct WallpaperConfig: Codable, Equatable, Sendable {
         pauseWhenCovered = get(.pauseWhenCovered, true)
         pauseOnSaver = get(.pauseOnSaver, true)
         syncLockScreen = get(.syncLockScreen, true)
+        pauseWhileUnlocked = get(.pauseWhileUnlocked, false)
+        backlightFollowsVideo = get(.backlightFollowsVideo, false)
         playlistEnabled = get(.playlistEnabled, false)
         playlistIDs = get(.playlistIDs, [])
         playlistMinutes = get(.playlistMinutes, 15)
     }
     private enum Keys: String, CodingKey {
         case enabled, itemID, perDisplay, fitOverrides, frameRateCap, pauseWhenCovered, pauseOnSaver
+        case pauseWhileUnlocked, backlightFollowsVideo
         case syncLockScreen, playlistEnabled, playlistIDs, playlistMinutes
     }
 }

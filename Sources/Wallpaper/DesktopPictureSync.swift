@@ -54,6 +54,17 @@ enum DesktopPictureSync {
         url.standardizedFileURL.path.hasPrefix(libraryRoot.standardizedFileURL.path + "/")
     }
 
+    /// The wallpaper store macOS reads the Desktop choice from. Read-only here.
+    static var storeIndexURL: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/com.apple.wallpaper/Store/Index.plist")
+    }
+
+    /// True when the Desktop choice is an Aerial (ours or Apple's). A still must never replace it.
+    static func desktopIsAerial() -> Bool {
+        guard let d = try? Data(contentsOf: storeIndexURL) else { return false }
+        return DesktopChoiceReader.classify(indexData: d, ourIDs: [])?.isAerial == true
+    }
+
     // MARK: Backup store
 
     static func loadBackup() -> [String: DesktopPictureEntry] {
@@ -101,6 +112,11 @@ enum DesktopPictureSync {
     @discardableResult
     static func restoreAll() -> Int {
         var b = loadBackup()
+        if desktopIsAerial() {   // the user chose an Aerial for the Desktop: leave it, and forget the old picture
+            Log.write("[wallpaper] desktop choice is an Aerial, original picture not restored over it")
+            saveBackup([:])
+            return 0
+        }
         var restored = 0
         for screen in NSScreen.screens {
             guard let key = DisplayKey.of(screen), let e = b[key] else { continue }

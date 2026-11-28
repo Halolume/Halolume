@@ -124,7 +124,7 @@ enum AnimationTiming {
 
 /// Why playback is held. Any reason pauses; the saver shows a still frame instead of freezing mid-motion.
 enum PauseReason: String, Hashable, CaseIterable, Sendable {
-    case covered, displaySleep, locked, sessionInactive, saver, user
+    case covered, displaySleep, locked, sessionInactive, saver, unlockedStill, user
     var text: String {
         switch self {
         case .covered: return "a window or full-screen app covers the desktop"
@@ -132,6 +132,7 @@ enum PauseReason: String, Hashable, CaseIterable, Sendable {
         case .locked: return "the screen is locked"
         case .sessionInactive: return "another user session is active"
         case .saver: return "battery saver is on"
+        case .unlockedStill: return "it plays on the lock screen only"
         case .user: return "paused by you"
         }
     }
@@ -141,10 +142,10 @@ struct PauseGate: Equatable, Sendable {
     private(set) var reasons: Set<PauseReason> = []
     var isPaused: Bool { !reasons.isEmpty }
     /// The saver is holding playback: show the still frame instead of a frozen mid-motion frame.
-    var showsStill: Bool { reasons.contains(.saver) }
+    var showsStill: Bool { reasons.contains(.saver) || reasons.contains(.unlockedStill) }
     mutating func set(_ r: PauseReason, _ on: Bool) { if on { reasons.insert(r) } else { reasons.remove(r) } }
     var summary: String? {
-        let order: [PauseReason] = [.user, .saver, .locked, .displaySleep, .sessionInactive, .covered]
+        let order: [PauseReason] = [.user, .saver, .unlockedStill, .locked, .displaySleep, .sessionInactive, .covered]
         return order.first(where: reasons.contains)?.text
     }
 }

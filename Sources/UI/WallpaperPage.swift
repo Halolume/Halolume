@@ -12,6 +12,7 @@ struct WallpaperPage: View {
     @State private var engine = WallpaperEngine.shared
     @State private var lockBusy = false
     @State private var lockMessage: String?
+    @State private var desktopChoice: DesktopChoice?
     @State private var selected: String?
     @State private var linkText = ""
     @State private var importing = false
@@ -209,7 +210,7 @@ struct WallpaperPage: View {
                 }
                 Spacer()
                 if lockBusy { ProgressView().controlSize(.small) }
-                Button("Use on Lock Screen") { runLock { try await LockScreenInstaller.install(item: item, mediaURL: library.mediaURL(item),
+                Button("Use on Lock Screen") { runLock(openSettings: true) { try await LockScreenInstaller.install(item: item, mediaURL: library.mediaURL(item),
                         fit: model.wallpaper.fitOverrides[item.id] ?? item.defaultFit, screen: NSScreen.main) } }
                     .controlSize(.small).disabled(lockBusy)
                 Button("Use Still on Lock Screen") { runLock { try await LockScreenInstaller.useStill(item: item, stillURL: library.stillURL(item.id),
@@ -220,13 +221,40 @@ struct WallpaperPage: View {
                 }
             }
             if let m = lockMessage { Text(m).font(Theme.Font.caption).foregroundStyle(Theme.textSecondary).fixedSize(horizontal: false, vertical: true) }
+            lockStatusLine
+            ToggleRow(title: "Pause while unlocked, play on lock screen",
+                      subtitle: "The desktop shows a still while you work; the Aerial clip plays when the screen locks.",
+                      isOn: cfg.pauseWhileUnlocked)
+            ToggleRow(title: "Backlight follows video",
+                      subtitle: "Keyboard backlight tracks the brightness of the wallpaper, on the desktop and on the lock screen.",
+                      isOn: cfg.backlightFollowsVideo)
+        }
+        .onAppear { refreshDesktopChoice() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refreshDesktopChoice() }
+    }
+
+    private func refreshDesktopChoice() { desktopChoice = SnapshotMode.active ? nil : engine.desktopChoice() }
+
+    @ViewBuilder private var lockStatusLine: some View {
+        if let c = desktopChoice {
+            if c.isAerial && c.isOurs {
+                note("info", "Desktop choice is a HapticGlow clip: it plays on the lock screen.")
+            } else if c.isAerial {
+                note("info", "Desktop choice is an Apple Aerial. HapticGlow will not replace it with a still.")
+            } else if LockScreenInstaller.hasAnyInstalled() {
+                note("symbol", "A HapticGlow clip is installed but not chosen. Pick it under HapticGlow in Wallpaper settings.")
+            }
         }
     }
 
-    private func runLock(_ work: @escaping @MainActor () async throws -> String) {
+    private func runLock(openSettings: Bool = false, _ work: @escaping @MainActor () async throws -> String) {
         lockBusy = true; lockMessage = nil
         Task {
-            do { lockMessage = try await work() } catch { lockMessage = error.localizedDescription }
+            do {
+                lockMessage = try await work()
+                if openSettings { NSWorkspace.shared.open(LockScreenInstaller.wallpaperSettingsURL) }
+            } catch { lockMessage = error.localizedDescription }
+            refreshDesktopChoice()
             lockBusy = false
         }
     }

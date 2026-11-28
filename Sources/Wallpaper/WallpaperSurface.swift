@@ -148,6 +148,8 @@ final class WallpaperSurface: NSView {
     private var looper: AVPlayerLooper?
     private var sequence: FrameSequence?
     private var poster: CGImage?
+    private var lumaOutput: AVPlayerItemVideoOutput?
+    private weak var lumaItem: AVPlayerItem?
     private var contentPixels: CGSize
 
     // Animated-image clock, driven by a per-screen display link.
@@ -270,6 +272,11 @@ final class WallpaperSurface: NSView {
         case .image: return
         case .video:
             if play { player?.play() } else { player?.pause() }
+            // Holding for the still (battery saver, or "pause while unlocked"): show the poster instead of a frozen frame.
+            let still = !play && showStill && poster != nil
+            if still { content.contents = poster }
+            content.isHidden = !still
+            playerLayer?.isHidden = still
         case .animatedImage:
             if play { startClock() } else {
                 stopClock()
@@ -371,5 +378,67 @@ final class WallpaperSurface: NSView {
             gen.requestedTimeToleranceAfter = .zero
             return (try? await gen.image(at: player?.currentTime() ?? .zero).image) ?? poster
         }
+    }
+
+    // MARK: Luminance (backlight follows video)
+
+    /// Mean luma (0...1) of the frame on screen now, from a 16x9 downsample. Cheap enough for 15 Hz.
+    func lumaSample() -> Float? {
+        switch info.kind {
+        case .image, .animatedImage:
+            let shown = content.contents.flatMap { CFGetTypeID($0 as CFTypeRef) == CGImage.typeID ? ($0 as! CGImage) : nil }
+            guard let img = shown ?? poster else { return nil }
+            return FrameLuma.luma(of: img)
+        case .video:
+            guard let item = player?.currentItem else { return poster.map { FrameLuma.luma(of: $0) } }
+            if lumaItem !== item {
+                if let o = lumaOutput { lumaItem?.remove(o) }
+                let o = AVPlayerItemVideoOutput(pixelBufferAttributes: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
+                item.add(o)
+                lumaOutput = o; lumaItem = item
+            }
+            guard let o = lumaOutput else { return nil }
+            let t = item.currentTime()
+            guard let pb = o.copyPixelBuffer(forItemTime: t, itemTimeForDisplay: nil) else { return nil }
+            return FrameLuma.luma(of: pb)
+        }
+    }
+}
+
+/// Tiny downsamples for luminance.
+enum FrameLuma {
+    static let gridW = 16, gridH = 9
+
+    static func luma(of image: CGImage) -> Float {
+        var buf = [UInt8](repeating: 0, count: gridW * gridH * 4)
+        let cs = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        return buf.withUnsafeMutableBytes { raw -> Float in
+            guard let ctx = CGContext(data: raw.baseAddress, width: gridW, height: gridH, bitsPerComponent: 8, bytesPerRow: gridW * 4,
+                                      space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return 0 }
+            ctx.interpolationQuality = .medium
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: gridW, height: gridH))
+            return VideoLuma.meanLuma(rgba: UnsafeBufferPointer(start: raw.baseAddress!.assumingMemoryBound(to: UInt8.self), count: gridW * gridH * 4))
+        }
+    }
+
+    /// BGRA pixel buffer: a 32x18 grid of point samples, so a 4K frame costs a few hundred reads.
+    static func luma(of pb: CVPixelBuffer) -> Float {
+        CVPixelBufferLockBaseAddress(pb, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(pb, .readOnly) }
+        guard let base = CVPixelBufferGetBaseAddress(pb) else { return 0 }
+        let w = CVPixelBufferGetWidth(pb), h = CVPixelBufferGetHeight(pb), bpr = CVPixelBufferGetBytesPerRow(pb)
+        guard w > 0, h > 0 else { return 0 }
+        var out = [UInt8](repeating: 255, count: gridW * gridH * 2 * 2 * 4)
+        var n = 0
+        for gy in 0..<(gridH * 2) {
+            let y = min(h - 1, (gy * 2 + 1) * h / (gridH * 4))
+            let row = base.advanced(by: y * bpr).assumingMemoryBound(to: UInt8.self)
+            for gx in 0..<(gridW * 2) {
+                let x = min(w - 1, (gx * 2 + 1) * w / (gridW * 4))
+                out[n] = row[x * 4]; out[n + 1] = row[x * 4 + 1]; out[n + 2] = row[x * 4 + 2]; out[n + 3] = 255
+                n += 4
+            }
+        }
+        return out.withUnsafeBufferPointer { VideoLuma.meanLuma(rgba: $0, bgra: true) }
     }
 }

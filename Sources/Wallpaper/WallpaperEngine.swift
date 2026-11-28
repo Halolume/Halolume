@@ -59,6 +59,8 @@ final class WallpaperEngine {
 
     private var slots: [String: Slot] = [:]
     private var gate = PauseGate()
+    /// Session lock state, from the distributed lock notifications (and the session dictionary at start).
+    private var isLocked = WallpaperEngine.sessionIsLocked()
     private var config = WallpaperConfig()
     private var observers: [(NotificationCenter, NSObjectProtocol)] = []
     private var playlistTimer: Timer?
@@ -81,8 +83,9 @@ final class WallpaperEngine {
             if isActive { tearDown(restore: true) }
             return
         }
-        if !isActive { startObserving(); isActive = true }
+        if !isActive { isLocked = Self.sessionIsLocked(); startObserving(); isActive = true }
         gate.set(.saver, new.pauseOnSaver && PowerState.shared.saver)
+        gate.set(.unlockedStill, new.pauseWhileUnlocked && !isLocked)
         reconcile(forceStills: old.syncLockScreen != new.syncLockScreen)
         if !new.syncLockScreen && old.syncLockScreen { DesktopPictureSync.restoreAll() }
         updatePlaylistTimer()
@@ -91,11 +94,13 @@ final class WallpaperEngine {
 
     /// Quit path: stop drawing and put every screen's own desktop picture back.
     func shutdown() {
+        BacklightFollower.shared.shutdown()
         if isActive { tearDown(restore: true) }
         else if config.syncLockScreen { DesktopPictureSync.restoreAll() }
     }
 
     private func tearDown(restore: Bool) {
+        BacklightFollower.shared.set(.off)
         stopObserving()
         playlistTimer?.invalidate(); playlistTimer = nil
         stillTasks.values.forEach { $0.cancel() }; stillTasks = [:]
@@ -197,6 +202,7 @@ final class WallpaperEngine {
     private func syncStill(screen: NSScreen, key: String, item: WallpaperInfo, fit: WallpaperFit) {
         guard config.syncLockScreen else { return }
         lastSyncedFrame[key] = screen.frame
+        if lockVideoOwnsDesktop(item.id) { return }
         DesktopPictureSync.backUpIfNeeded(screen: screen, key: key, libraryRoot: library.root)
         let stillURL = library.stillURL(item.id)
         let dir = library.folder(item.id)
@@ -219,7 +225,7 @@ final class WallpaperEngine {
             }.value
             guard !Task.isCancelled, let url, let self else { return }
             await MainActor.run {
-                guard self.isActive, self.config.syncLockScreen,
+                guard self.isActive, self.config.syncLockScreen, !self.lockVideoOwnsDesktop(item.id),
                       let scr = NSScreen.screens.first(where: { DisplayKey.of($0) == key }) else { return }
                 do { try DesktopPictureSync.setPicture(url, screen: scr); self.lastError = nil }
                 catch {
@@ -269,8 +275,8 @@ final class WallpaperEngine {
         add(ws, NSWorkspace.didWakeNotification) { [weak self] _ in self?.set(.displaySleep, false) }
         add(ws, NSWorkspace.sessionDidResignActiveNotification) { [weak self] _ in self?.set(.sessionInactive, true) }
         add(ws, NSWorkspace.sessionDidBecomeActiveNotification) { [weak self] _ in self?.set(.sessionInactive, false) }
-        add(DistributedNotificationCenter.default(), Notification.Name("com.apple.screenIsLocked")) { [weak self] _ in self?.set(.locked, true) }
-        add(DistributedNotificationCenter.default(), Notification.Name("com.apple.screenIsUnlocked")) { [weak self] _ in self?.set(.locked, false) }
+        add(DistributedNotificationCenter.default(), Notification.Name("com.apple.screenIsLocked")) { [weak self] _ in self?.lockChanged(true) }
+        add(DistributedNotificationCenter.default(), Notification.Name("com.apple.screenIsUnlocked")) { [weak self] _ in self?.lockChanged(false) }
         add(NotificationCenter.default, PowerState.didChange) { [weak self] _ in
             guard let self else { return }
             self.set(.saver, self.config.pauseOnSaver && PowerState.shared.saver)
@@ -286,6 +292,42 @@ final class WallpaperEngine {
     private func set(_ r: PauseReason, _ on: Bool) {
         gate.set(r, on)
         refreshPlayback()
+    }
+
+    private func lockChanged(_ locked: Bool) {
+        isLocked = locked
+        gate.set(.locked, locked)
+        gate.set(.unlockedStill, config.pauseWhileUnlocked && !locked)
+        refreshPlayback()
+    }
+
+    static func sessionIsLocked() -> Bool {
+        ((CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool) ?? false
+    }
+
+    /// A lock-screen clip of this item is installed, or the Desktop choice is an Aerial: never put a still over it.
+    private func lockVideoOwnsDesktop(_ itemID: String) -> Bool {
+        LockScreenInstaller.isInstalled(itemID: itemID) || DesktopPictureSync.desktopIsAerial()
+    }
+
+    /// For the UI: the Desktop choice the lock screen currently shows.
+    func desktopChoice() -> DesktopChoice? { LockScreenInstaller.currentDesktopChoice() }
+
+    // MARK: Backlight follows video
+
+    /// Picks what drives the keyboard backlight: the frame on screen when unlocked, a proxy of the lock-screen clip while locked.
+    private func refreshBacklight() {
+        let f = BacklightFollower.shared
+        guard isActive, config.backlightFollowsVideo, !gate.reasons.contains(.displaySleep), !gate.reasons.contains(.sessionInactive) else { f.set(.off); return }
+        let main = NSScreen.main.flatMap { DisplayKey.of($0) }
+        let slot = main.flatMap { slots[$0] } ?? slots.sorted { $0.key < $1.key }.first?.value
+        if isLocked {
+            guard let c = DesktopPictureSync.desktopIsAerial() ? desktopChoice() : nil, c.isOurs, let aid = c.assetID,
+                  let item = library.items.first(where: { LockScreenCatalog.assetID(for: $0.id) == aid }) else { f.set(.off); return }
+            f.set(.proxy(itemID: item.id), item: item, mediaURL: library.mediaURL(item))
+        } else if let surface = slot?.surface {
+            f.set(.live, liveSample: { [weak surface] in surface?.lumaSample() })
+        } else { f.set(.off) }
     }
 
     private func occlusionChanged(_ w: NSWindow?) {
@@ -308,6 +350,7 @@ final class WallpaperEngine {
             "\(k.prefix(8))=" + ((gate.isPaused || (config.pauseWhenCovered && slots[k]?.covered == true)) ? "held" : "playing")
         }.joined(separator: " ") + (gate.summary.map { " (\($0))" } ?? "")
         if state != lastPlaybackLog { lastPlaybackLog = state; Log.write("[wallpaper] playback \(state)") }
+        refreshBacklight()
         if let g = gate.summary { pauseSummary = "Paused: \(g)" }
         else if !slots.isEmpty, covered == slots.count { pauseSummary = "Paused: \(PauseReason.covered.text)" }
         else if covered > 0 { pauseSummary = "Paused on \(covered) of \(slots.count) displays: covered" }
