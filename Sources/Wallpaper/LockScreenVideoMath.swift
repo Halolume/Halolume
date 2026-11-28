@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Pure helpers for lock-screen video: reading which Desktop choice macOS uses, and turning frame luminance into backlight level.
 // Foundation only, so Tools/lockscreen_video_tests.swift can compile this file on its own.

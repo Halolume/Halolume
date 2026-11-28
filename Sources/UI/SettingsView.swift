@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Settings: startup, menu bar, appearance, sensitivity, recovery, credits.
 import SwiftUI
@@ -109,7 +109,7 @@ struct SettingsView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Log file").font(Theme.Font.label)
-                            Text("~/Library/Logs/HapticGlow/hapticglow.log")
+                            Text("~/Library/Logs/Halolume/hapticglow.log")
                                 .font(Theme.Font.caption).foregroundStyle(Theme.textTertiary)
                         }
                         Spacer()
@@ -138,7 +138,7 @@ struct SettingsView: View {
 
                 group("About", divided: false) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("HapticGlow by Vijay A").font(Theme.Font.label).foregroundStyle(Theme.textPrimary)
+                        Text("Halolume (formerly HapticGlow) by Vijay A").font(Theme.Font.label).foregroundStyle(Theme.textPrimary)
                         Spacer()
                         Text(appVersion).font(Theme.Font.caption).foregroundStyle(Theme.textSecondary)
                         Text("GPL-3.0-only")
@@ -154,7 +154,7 @@ struct SettingsView: View {
                     }
                     Group {
                         Text("Copyright 2026 Vijay A")
-                        Text("HapticGlow comes with no warranty. See LICENSE.md and NOTICE.md in the app bundle.")
+                        Text("Halolume comes with no warranty. See LICENSE.md and NOTICE.md in the app bundle.")
                         Text("Key sounds: kbsim by Thomas Lai (tplai), MIT")
                     }
                     .font(Theme.Font.caption)
@@ -188,8 +188,8 @@ struct SettingsView: View {
 
     private var loginSubtitle: String {
         if let loginError { return loginError }
-        if loginStatus == .requiresApproval { return "Pending: approve HapticGlow in System Settings > General > Login Items." }
-        return "Start HapticGlow when you sign in."
+        if loginStatus == .requiresApproval { return "Pending: approve Halolume in System Settings > General > Login Items." }
+        return "Start Halolume when you sign in."
     }
 
     private func refreshLogin(clearMessage: Bool) {

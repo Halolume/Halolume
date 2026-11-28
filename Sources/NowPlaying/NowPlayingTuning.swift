@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Per-song tuning: the knobs a song can override, the genre preset table (the only place genres are
 // mapped to settings) and the capped, least-recently-used memory of saved songs. Pure data and logic.

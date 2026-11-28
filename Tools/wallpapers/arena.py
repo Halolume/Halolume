@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+# Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 # Original pixel-art loop: indoor arena at tip-off. Generic colours, no logos, teams or real people.
 # Usage: python3 arena.py <out.gif>
 import math, random, sys

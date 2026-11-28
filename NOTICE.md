@@ -1,23 +1,23 @@
 # Notice
 
-HapticGlow
+Halolume
 Copyright (c) 2026 Vijay A
 
-HapticGlow is free software under the GNU General Public License, version 3 only (GPL-3.0-only; see [LICENSE.md](LICENSE.md)), with the additional term below.
+Halolume is free software under the GNU General Public License, version 3 only (GPL-3.0-only; see [LICENSE.md](LICENSE.md)), with the additional term below.
 
 ## Additional term: attribution (GPLv3 section 7(b))
 
-As permitted by section 7(b) of the GNU General Public License version 3, the following term is added to the license of HapticGlow:
+As permitted by section 7(b) of the GNU General Public License version 3, the following term is added to the license of Halolume:
 
-> If you convey or distribute HapticGlow, or a work based on it, in source or binary form, modified or not, you must keep this attribution notice intact and visible:
+> If you convey or distribute Halolume, or a work based on it, in source or binary form, modified or not, you must keep this attribution notice intact and visible:
 >
-> **HapticGlow by Vijay A (https://github.com/VA24d/HapticGlow)**
+> **Halolume (formerly HapticGlow) by Vijay A (https://github.com/VA24d/HapticGlow)**
 >
-> Copies and forks of HapticGlow must keep this NOTICE.md and the notice in it. A work based on HapticGlow must preserve the notice in its own legal notices (a NOTICE file shipped with the source and any binary release) and in the "About" window or equivalent Appropriate Legal Notices screen of the application, if it has one.
+> Copies and forks of Halolume must keep this NOTICE.md and the notice in it. A work based on Halolume must preserve the notice in its own legal notices (a NOTICE file shipped with the source and any binary release) and in the "About" window or equivalent Appropriate Legal Notices screen of the application, if it has one.
 >
 > You may add your own copyright line for your changes next to this notice. You may not remove it, hide it, or present the work as written solely by someone else.
 
-This is the kind of term section 7(b) allows: preservation of specified reasonable legal notices or author attributions. It is part of the license and applies to everyone who receives HapticGlow.
+This is the kind of term section 7(b) allows: preservation of specified reasonable legal notices or author attributions. It is part of the license and applies to everyone who receives Halolume.
 
 Modified versions must also follow GPLv3 section 5(a): say that you changed the files and give the date.
 
@@ -61,4 +61,4 @@ Clacky (jasonzh0) and macos-design-skill (ceorkm) were read for ideas only. No c
 
 ### Trademarks
 
-Apple, macOS, MacBook, Force Touch and Magic Keyboard are trademarks of Apple Inc. Logitech and MX Keys are trademarks of Logitech International S.A. HapticGlow is not affiliated with or endorsed by either company. See [TERMS.md](TERMS.md).
+Apple, macOS, MacBook, Force Touch and Magic Keyboard are trademarks of Apple Inc. Logitech and MX Keys are trademarks of Logitech International S.A. Halolume is not affiliated with or endorsed by either company. See [TERMS.md](TERMS.md).

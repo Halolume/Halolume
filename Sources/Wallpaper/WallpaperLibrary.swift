@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Wallpaper library: one folder per item with the media, a thumbnail, a still and info.json.
 import Foundation
@@ -97,7 +97,7 @@ final class WallpaperLibrary {
     nonisolated static var defaultRoot: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
-        return base.appendingPathComponent("HapticGlow/Wallpapers", isDirectory: true)
+        return base.appendingPathComponent("Halolume/Wallpapers", isDirectory: true)
     }
 
     init(root: URL = WallpaperLibrary.defaultRoot) {

@@ -1,5 +1,5 @@
 #!/bin/bash
-# HapticGlow: copy prepared lock-screen (Aerial) files into the system catalog. Run as root, once per action.
+# Halolume: copy prepared lock-screen (Aerial) files into the system catalog. Run as root, once per action.
 #   lockscreen-install.sh install|remove <stage dir> <allowed temp prefix>
 # The app builds <stage dir> in its own private temp folder: <UUID>.mov, <UUID>.heic, entries.json and,
 # for "remove", remove.txt (one UUID per line, the entries to delete). Nothing else is read or written.
@@ -9,7 +9,7 @@ MODE="${1:-}"; STAGE="${2:-}"; PREFIX="${3:-}"
 BASE="/Library/Application Support/com.apple.idleassetsd/Customer"
 UUID_RE='^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$'
 
-die() { echo "HapticGlow: $*" >&2; exit 1; }
+die() { echo "Halolume: $*" >&2; exit 1; }
 
 [ "$MODE" = install ] || [ "$MODE" = remove ] || die "mode must be install or remove"
 [ -d "$BASE" ] || die "catalog folder not found: $BASE"
@@ -18,7 +18,7 @@ die() { echo "HapticGlow: $*" >&2; exit 1; }
 [ -d "$STAGE" ] && [ ! -L "$STAGE" ] || die "stage is not a directory"
 STAGE_REAL="$(cd "$STAGE" && pwd -P)"
 PREFIX_REAL="$(cd "$PREFIX" && pwd -P)"
-case "$STAGE_REAL" in "$PREFIX_REAL"/HapticGlowLock-*) ;; *) die "stage is outside the app temp folder" ;; esac
+case "$STAGE_REAL" in "$PREFIX_REAL"/HalolumeLock-*) ;; *) die "stage is outside the app temp folder" ;; esac
 
 # Only these file names are accepted, and none may be a symlink.
 for f in "$STAGE_REAL"/*; do

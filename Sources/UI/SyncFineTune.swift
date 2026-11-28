@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // SyncFineTune: per-output-device fine-tune slider plus the "Tap along" calibration. Used by Settings and the
 // Audio Input sync card. The slider follows the current output device and switches when the route changes.

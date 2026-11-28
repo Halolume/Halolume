@@ -1,6 +1,6 @@
 # How it works
 
-HapticGlow separates capture, analysis, rendering, and UI across dedicated threads connected by lock-free or short-lock buses. The main actor runs only SwiftUI views, persistence, and lifecycle control; audio, haptics, lighting, and key sounds never wait on the main thread.
+Halolume separates capture, analysis, rendering, and UI across dedicated threads connected by lock-free or short-lock buses. The main actor runs only SwiftUI views, persistence, and lifecycle control; audio, haptics, lighting, and key sounds never wait on the main thread.
 
 ## Architecture overview
 
@@ -30,7 +30,7 @@ KeyMonitor (CGEventTap thread) -> KeyBus -> KeySoundEngine (SPSC ring -> AVAudio
 
 Two backends implement `AudioCapture` in [AppModel.swift](../Sources/App/AppModel.swift):
 
-- `SystemAudioTap` ([SystemAudioTap.swift](../Sources/Audio/SystemAudioTap.swift)) creates a Core Audio process tap (`AudioHardwareCreateProcessTap`) paired with a private aggregate device. It excludes HapticGlow's own PID so key sounds do not feed back into the analyzer. It also watches default output device changes and runs a watchdog that separates real stream stalls from normal silence.
+- `SystemAudioTap` ([SystemAudioTap.swift](../Sources/Audio/SystemAudioTap.swift)) creates a Core Audio process tap (`AudioHardwareCreateProcessTap`) paired with a private aggregate device. It excludes Halolume's own PID so key sounds do not feed back into the analyzer. It also watches default output device changes and runs a watchdog that separates real stream stalls from normal silence.
 - `ScreenCaptureAudio` ([ScreenCaptureAudio.swift](../Sources/Audio/ScreenCaptureAudio.swift)) uses ScreenCaptureKit audio capture with a 2x2 px, 1 fps dummy display stream (discarded). This acts as a fallback when the user selects Screen Capture Audio.
 
 Both backends pass mono Float32 samples on their own audio queues into `AudioAnalyzer.shared.process(_:count:sampleRate:)` ([AudioAnalyzer.swift](../Sources/Audio/AudioAnalyzer.swift)).
@@ -62,7 +62,7 @@ Key-driven effects (key flash, typing glow, typing taps, and key sounds) respond
 
 `GlowEngine` ([GlowEngine.swift](../Sources/Light/GlowEngine.swift)) runs a dedicated render thread at 240 Hz in music modes and 60 Hz in ambient modes. Power management via [PowerState.swift](../Sources/Core/PowerState.swift) scales those rates down on battery or in Low Power Mode. All curves evaluate in perceived brightness (`0...1`) and map to hardware light through one power curve so fades look uniform. When `autoSwitch` is active, the engine crossfades between the music mode and idle ambient mode over roughly one second. In Heartbeat mode with `heartFollowsCPU` enabled, `SystemLoad` ([SystemLoad.swift](../Sources/Core/SystemLoad.swift)) polls `host_processor_info` at 1 Hz and maps CPU load to 50-140 BPM.
 
-`BacklightDriver` ([BacklightDriver.swift](../Sources/Light/BacklightDriver.swift)) opens Apple's private `CoreBrightness` framework via `dlopen` (`KeyboardBrightnessClient`). Before changing the backlight, it saves the current brightness, auto-brightness setting, and idle-dim timer to memory and to `Application Support/HapticGlow/backlight-snapshot.json`. It installs `SIGINT` and `SIGTERM` handlers so the backlight is restored on stop, quit, or crash recovery. Fast updates use `setBrightness:fadeSpeed:0 commit:NO` across PWM duties 54 to 336. Transitions through the 6-54 dark band issue feed-forward plain writes so hardware ramps smoothly instead of snapping off.
+`BacklightDriver` ([BacklightDriver.swift](../Sources/Light/BacklightDriver.swift)) opens Apple's private `CoreBrightness` framework via `dlopen` (`KeyboardBrightnessClient`). Before changing the backlight, it saves the current brightness, auto-brightness setting, and idle-dim timer to memory and to `Application Support/Halolume/backlight-snapshot.json`. It installs `SIGINT` and `SIGTERM` handlers so the backlight is restored on stop, quit, or crash recovery. Fast updates use `setBrightness:fadeSpeed:0 commit:NO` across PWM duties 54 to 336. Transitions through the 6-54 dark band issue feed-forward plain writes so hardware ramps smoothly instead of snapping off.
 
 When enabled, `LogitechBacklight` ([LogitechBacklight.swift](../Sources/Light/LogitechBacklight.swift)) discovers MX Keys keyboards over IOKit HID (`usagePage 0xFF43`, `usage 0x0202`). It drives HID++ 2.0 feature `BACKLIGHT2` (`0x1982`) with 20-byte `0x11` reports (device index `0xFF` over Bluetooth LE) and restores the keyboard's original backlight configuration on exit.
 
@@ -121,5 +121,5 @@ Every actuation call passes through `TrackpadMotor` ([TrackpadMotor.swift](../So
 | `Sources/UI/` | SwiftUI pages (`DashboardView`, `GlowView`, `HapticsView`, `SoundsView`, `PracticeView`, `AudioInputView`, `PermissionsView`, `SettingsView`, `MenuBarView`, `HapticsLabView`, `OnboardingView`, `CheatSheetView`) |
 | `Resources/` | `Info.plist`, entitlements, app icon (`AppIcon-1024.png`, `AppIcon.icns`) |
 | `Sounds/` | 12 MIT-licensed mechanical switch packs from `kbsim` plus `CREDITS.md` and `LICENSE-kbsim.txt` |
-| `scripts/make_dmg.sh` | Packages `HapticGlow.app`, `/Applications` symlink, `LICENSE.md`, and `NOTICE.md` into a compressed DMG |
+| `scripts/make_dmg.sh` | Packages `Halolume.app`, `/Applications` symlink, `LICENSE.md`, and `NOTICE.md` into a compressed DMG |
 | `build.sh` | Single-command `swiftc` build, bundle assembly, and signing script |

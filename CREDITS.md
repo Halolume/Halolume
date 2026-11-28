@@ -1,8 +1,8 @@
 # Credits
 
-HapticGlow is licensed under the GNU General Public License, version 3 only ([LICENSE.md](LICENSE.md)), with the section 7(b) attribution term in [NOTICE.md](NOTICE.md). See [NOTICE.md](NOTICE.md) for the full copyright lines, reproduced MIT permission notice and trademark notes.
+Halolume is licensed under the GNU General Public License, version 3 only ([LICENSE.md](LICENSE.md)), with the section 7(b) attribution term in [NOTICE.md](NOTICE.md). See [NOTICE.md](NOTICE.md) for the full copyright lines, reproduced MIT permission notice and trademark notes.
 
-| Project | Author | License | Role in HapticGlow |
+| Project | Author | License | Role in Halolume |
 |---|---|---|---|
 | MagicKey | XiaoSong1223 | MIT | Core Audio process tap, onset detector, keyboard backlight driver and state guard, light effects |
 | nospeaker | os6 (Cody Collier) | MIT | Force Touch trackpad motor actuation and synthesized waveform format |

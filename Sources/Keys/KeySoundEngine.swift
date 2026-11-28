@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Low-latency spatial key-sound engine.
 //
@@ -448,7 +448,7 @@ final class KeySoundEngine: @unchecked Sendable {
     private let cfgBits = Atomic<UInt64>(CfgPOD().bits)
     private var cfgNow: CfgPOD { CfgPOD(bits: cfgBits.load(ordering: .acquiring)) }
     private func setCfg(_ c: CfgPOD) { cfgBits.store(c.bits, ordering: .releasing) }
-    private let ctl = DispatchQueue(label: "HapticGlow.KeySound.ctl", qos: .userInitiated)
+    private let ctl = DispatchQueue(label: "Halolume.KeySound.ctl", qos: .userInitiated)
     private let statusBox = Locked<EngineStatus>(.stopped)
     private let packsBox = Locked<[SoundPack]?>(nil)
     private let packID = Locked<String>("holypanda")

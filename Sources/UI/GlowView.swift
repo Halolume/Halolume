@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Keyboard Glow: live preview, mode gallery, brightness and behaviour controls.
 import SwiftUI
@@ -185,7 +185,7 @@ struct GlowView: View {
                 ToggleRow(title: "Key flash", subtitle: "Add a quick flash on every key press, on top of any mode.", isOn: $model.glow.keyFlash)
                 Rectangle().fill(Theme.hairline).frame(height: 0.5)
                 ToggleRow(title: "Keep keyboard lit",
-                          subtitle: "macOS dims the keyboard 5 s after you stop typing; HapticGlow keeps it lit while running.",
+                          subtitle: "macOS dims the keyboard 5 s after you stop typing; Halolume keeps it lit while running.",
                           isOn: $model.glow.keepAwake)
                 Rectangle().fill(Theme.hairline).frame(height: 0.5)
                 PolledSubtitleToggle(title: "Logitech keyboard", subtitle: Self.logiSubtitle, isOn: $model.glow.logitech)

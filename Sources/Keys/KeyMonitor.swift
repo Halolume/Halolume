@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Listen-only CGEventTap on a dedicated userInteractive thread. Events go straight to KeyBus in the
 // callback (no queue hops). Design after Clacky's listener (session tap, own run loop) and Thock's
@@ -96,7 +96,7 @@ final class KeyMonitor: @unchecked Sendable {
         let ready = DispatchSemaphore(value: 0)
         let gate = StartGate()
         let th = Thread { [unowned self] in self.threadMain(ready: ready, gate: gate) }
-        th.name = "HapticGlow.KeyTap"
+        th.name = "Halolume.KeyTap"
         th.qualityOfService = .userInteractive
         thread = th
         th.start()
@@ -213,7 +213,7 @@ private func keyTapCallback(proxy: CGEventTapProxy, type: CGEventType, event: CG
     default:
         if type.rawValue == nxSystemDefinedTypeRaw, let copy = event.copy() {
             // NSEvent(cgEvent:) must run on the main thread: for Caps Lock it calls into HIToolbox,
-            // which asserts the main queue and crashed the app (EXC_BREAKPOINT on HapticGlow.KeyTap).
+            // which asserts the main queue and crashed the app (EXC_BREAKPOINT on Halolume.KeyTap).
             // Decode a copy there; the key time is taken here so sound timing is unaffected.
             let now = hostNow()
             let mon = info.map { Unmanaged<KeyMonitor>.fromOpaque($0).takeUnretainedValue() }

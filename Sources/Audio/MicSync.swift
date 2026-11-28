@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // MicSync: "Measure with microphone". Passive: whatever is already playing is compared with what the built-in
 // microphone hears, so the app never makes a sound. The controller checks the route and the microphone
@@ -97,7 +97,7 @@ final class MicSync {
             let ok = await AVCaptureDevice.requestAccess(for: .audio)
             if !ok { return fail("Microphone access was not allowed. Nothing was recorded. You can allow it in System Settings, Privacy and Security, Microphone.") }
         default:
-            return fail("Microphone access is off for HapticGlow. Allow it in System Settings, Privacy and Security, Microphone, then try again.")
+            return fail("Microphone access is off for Halolume. Allow it in System Settings, Privacy and Security, Microphone, then try again.")
         }
         if Task.isCancelled { return }
         // Keep a copy of the tap's signal while the microphone records.

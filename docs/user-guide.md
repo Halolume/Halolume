@@ -14,9 +14,9 @@ Banners appear here when something needs attention: paused, no audio capture, wa
 
 ## Now playing
 
-While Apple Music or Spotify plays a song, its title and artist appear on the Dashboard and in the menu bar panel. They disappear when the music pauses or stops. HapticGlow reads this from the notifications those apps already send, so it needs no permission. If one of them is already open when HapticGlow starts, macOS may ask once whether HapticGlow can ask it what is playing. Saying no is fine: the song shows up as soon as the next track starts.
+While Apple Music or Spotify plays a song, its title and artist appear on the Dashboard and in the menu bar panel. They disappear when the music pauses or stops. Halolume reads this from the notifications those apps already send, so it needs no permission. If one of them is already open when Halolume starts, macOS may ask once whether Halolume can ask it what is playing. Saying no is fine: the song shows up as soon as the next track starts.
 
-**Genre presets.** If the song's genre is known, HapticGlow adjusts the haptics and glow to suit it. Hip-hop, rap, trap and electronic get a stronger kick and fewer small taps. Rock and metal get more snare and hi-hat detail. Soundtrack, classical and ambient get smoother, longer swells. A podcast or audiobook switches Auto to the Movie feel. Any other genre leaves your settings alone. Spotify does not report a genre, so only Apple Music songs get a preset. Turn presets off in Settings under Now playing.
+**Genre presets.** If the song's genre is known, Halolume adjusts the haptics and glow to suit it. Hip-hop, rap, trap and electronic get a stronger kick and fewer small taps. Rock and metal get more snare and hi-hat detail. Soundtrack, classical and ambient get smoother, longer swells. A podcast or audiobook switches Auto to the Movie feel. Any other genre leaves your settings alone. Spotify does not report a genre, so only Apple Music songs get a preset. Turn presets off in Settings under Now playing.
 
 **Remember for this song.** Change the haptic or glow settings while a song plays and a *Remember for this song* button appears. Press it and those changes are applied each time the song comes back. When the song ends or changes, your usual settings return. Saved songs win over genre presets. A setting you change without pressing the button simply stays changed, as it always did. *Forget* removes a song's saved tuning, and *Forget All* in Settings clears them all. Sync is not part of this, because it belongs to your output device.
 
@@ -36,7 +36,7 @@ Settings on the page:
 - **Sensitivity.** How strongly music modes react.
 - **Steady level, Fade-out time.** Only used by Steady and Sleep.
 - **Key flash.** Adds a quick flash on each key press, over any mode.
-- **Keep keyboard lit.** macOS dims the backlight five seconds after you stop typing. While HapticGlow runs it suspends that, so the music modes can reach full brightness. Turn it off if you prefer the system behaviour.
+- **Keep keyboard lit.** macOS dims the backlight five seconds after you stop typing. While Halolume runs it suspends that, so the music modes can reach full brightness. Turn it off if you prefer the system behaviour.
 - **Logitech keyboard.** Mirrors the glow on a connected MX Keys. The page shows the link status.
 
 <p align="center"><img src="images/glow.png" width="720" alt="Keyboard Glow page"></p>
@@ -84,12 +84,12 @@ A typing test on your real keyboard. Every key uses your sound pack and lights t
 
 ## Audio Input
 
-Shows what HapticGlow hears and what it does with it.
+Shows what Halolume hears and what it does with it.
 
 - **Audio source.** *System Audio Tap* is the default and has the lowest latency. *Screen Capture Audio* is a fallback that needs Screen Recording permission instead.
 - **Status.** Capture callbacks, sample rate and analyzer state, with live level and onset meters.
 - **Sync delay.** Your output device plays sound after the Mac captures it, and Bluetooth adds roughly 150 to 250 ms. The page shows the delay in use and how it was found.
-- **Measure with microphone.** In *Adjust*, this button times your speakers for you. Play music or a video through the Mac's speakers or a monitor, keep the room quiet and press it. HapticGlow listens through the built-in microphone for about 6 seconds, compares that with the audio the Mac sent out, and shows a result such as "Measured 112 ms. Reported 25 ms." *Apply* then sets the fine-tune for that output so the delay matches. If the result is unclear (too quiet, too much room noise, or nothing playing) it says why and changes nothing. It cannot work with headphones or Bluetooth, because the microphone cannot hear them. The microphone is used only while you measure; macOS asks for permission the first time, the audio is analysed in memory and never stored or sent, and your default input device is left alone.
+- **Measure with microphone.** In *Adjust*, this button times your speakers for you. Play music or a video through the Mac's speakers or a monitor, keep the room quiet and press it. Halolume listens through the built-in microphone for about 6 seconds, compares that with the audio the Mac sent out, and shows a result such as "Measured 112 ms. Reported 25 ms." *Apply* then sets the fine-tune for that output so the delay matches. If the result is unclear (too quiet, too much room noise, or nothing playing) it says why and changes nothing. It cannot work with headphones or Bluetooth, because the microphone cannot hear them. The microphone is used only while you measure; macOS asks for permission the first time, the audio is analysed in memory and never stored or sent, and your default input device is left alone.
 
 ## Permissions
 
@@ -107,7 +107,7 @@ Shows the three permissions with their current state, a button to request each o
 
 ## Menu bar
 
-The menu bar panel has a Running switch, a status line with the current glow mode, the song that is playing, an Auto switch with pickers for the music mode and the idle mode, a brightness slider, buttons for Glow, Haptics and Sounds, Open HapticGlow and Quit.
+The menu bar panel has a Running switch, a status line with the current glow mode, the song that is playing, an Auto switch with pickers for the music mode and the idle mode, a brightness slider, buttons for Glow, Haptics and Sounds, Open Halolume and Quit.
 
 <p align="center"><img src="images/menubar.png" width="320" alt="Menu bar panel"></p>
 

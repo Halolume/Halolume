@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Dashboard: live keyboard + spectrum, stat tiles, engine switches, and a status banner.
 import SwiftUI
@@ -26,7 +26,7 @@ struct DashboardView: View {
 
     @ViewBuilder private var banners: some View {
         if !model.isRunning {
-            ScreenNotice(symbol: "pause.circle", title: "HapticGlow is paused",
+            ScreenNotice(symbol: "pause.circle", title: "Halolume is paused",
                          message: "Nothing is reacting to audio or typing right now.",
                          actionTitle: "Start") { model.start() }
         } else if model.audioState == .needsPermission {

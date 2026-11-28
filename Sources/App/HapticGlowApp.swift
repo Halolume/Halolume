@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
-// HapticGlow entry point: window scene, menu bar extra, commands, CLI probe.
+// Halolume entry point: window scene, menu bar extra, commands, CLI probe.
 import SwiftUI
 import AppKit
 
@@ -9,10 +9,11 @@ import AppKit
 @main
 enum Launcher {
     static func main() {
+        LegacyMigration.runAtLaunch()
         let args = CommandLine.arguments
         if let i = args.firstIndex(of: "--probe-audio") {
             guard i + 1 < args.count else {
-                FileHandle.standardError.write(Data("usage: HapticGlow --probe-audio <file>\n".utf8))
+                FileHandle.standardError.write(Data("usage: Halolume --probe-audio <file>\n".utf8))
                 exit(2)
             }
             exit(probeAudio(URL(fileURLWithPath: args[i + 1])))
@@ -129,7 +130,7 @@ struct HapticGlowApp: App {
     @State private var model = AppModel.shared
 
     var body: some Scene {
-        Window("HapticGlow", id: "main") {
+        Window("Halolume", id: "main") {
             RootView()
                 .frame(minWidth: 780, minHeight: 540)
         }

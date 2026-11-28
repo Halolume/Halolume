@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
-// HapticGlow - Auto haptic source: decides Music or Movie from what is actually playing.
+// Halolume - Auto haptic source: decides Music or Movie from what is actually playing.
 //
 // Pipeline (all event driven, nothing runs while haptics or Auto are off):
 //   1. Core Audio process objects tell which processes are producing output (property listeners, no polling).

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // First-run sheet: 3 steps with progress dots.
 import SwiftUI
@@ -36,7 +36,7 @@ struct OnboardingView: View {
     // MARK: Steps
 
     private var intro: some View {
-        stepLayout(symbol: "keyboard", title: "Welcome to HapticGlow",
+        stepLayout(symbol: "keyboard", title: "Welcome to Halolume",
                    body: "Your keyboard backlight and trackpad react to the music playing on your Mac, and your keys get satisfying sounds.") {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Audio is analysed in memory only. It is never recorded and never sent anywhere.", systemImage: "lock")
@@ -49,7 +49,7 @@ struct OnboardingView: View {
 
     private var audioStep: some View {
         stepLayout(symbol: "waveform", title: "Hear your Mac's audio",
-                   body: "HapticGlow captures the Mac's output digitally, the way screen recorders do. No virtual device, Multi-Output setup or microphone. macOS asks once for permission.") {
+                   body: "Halolume captures the Mac's output digitally, the way screen recorders do. No virtual device, Multi-Output setup or microphone. macOS asks once for permission.") {
             VStack(alignment: .leading, spacing: 12) {
                 AudioSourceCard(compact: true)
                 HStack(spacing: 10) {
@@ -64,7 +64,7 @@ struct OnboardingView: View {
                     Button("Check Again") { model.start(); model.refreshStatuses() }
                 }.controlSize(.small)
                 if model.audioState == .needsPermission {
-                    Text("Allow HapticGlow in Privacy & Security, then come back.")
+                    Text("Allow Halolume in Privacy & Security, then come back.")
                         .font(Theme.Font.caption).foregroundStyle(Theme.warn)
                         .fixedSize(horizontal: false, vertical: true)
                 }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
-// HapticGlow — default output route detection, spatial key-sound settings and the spatial render chain.
+// Halolume — default output route detection, spatial key-sound settings and the spatial render chain.
 //
 // OutputRoute watches the default output device (kind, name, nominal rate) and publishes a snapshot.
 // SpatialSettings holds the "Spatial key sounds" options (own UserDefaults key).
@@ -72,7 +72,7 @@ private func streamCount(_ dev: AudioObjectID, _ scope: AudioObjectPropertyScope
 final class OutputRoute: @unchecked Sendable {
     static let shared = OutputRoute()
 
-    private let queue = DispatchQueue(label: "HapticGlow.OutputRoute", qos: .utility)
+    private let queue = DispatchQueue(label: "Halolume.OutputRoute", qos: .utility)
     private let box = Locked(OutputRouteInfo())
     private let listeners = Locked<[(id: Int, fn: (OutputRouteInfo) -> Void)]>([])
     private var nextID = 1

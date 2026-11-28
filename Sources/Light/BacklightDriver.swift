@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
-// HapticGlow — keyboard backlight driver (CoreBrightness private framework) + crash-safe state guard.
+// Halolume — keyboard backlight driver (CoreBrightness private framework) + crash-safe state guard.
 //
 // Ported from MagicKey (MIT, XiaoSong1223): Driver.swift (selector protocol, 8-bit dedupe) and
-// StateGuard.swift (snapshot / restore / crash recovery). Extended for HapticGlow:
+// StateGuard.swift (snapshot / restore / crash recovery). Extended for Halolume:
 //  - suspendIdleDimming (the 5 s idle dim is why the light never reached full brightness while
 //    music played), dimmed/suppressed diagnostics, write timing stats.
 //  - restore order: suspendIdleDimming(false), idleDimTime, autoBrightness, brightness LAST.
@@ -102,7 +102,7 @@ final class BacklightDriver: @unchecked Sendable {
 
     private static let snapshotURL: URL = {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("HapticGlow", isDirectory: true)
+            .appendingPathComponent("Halolume", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("backlight-snapshot.json")
     }()

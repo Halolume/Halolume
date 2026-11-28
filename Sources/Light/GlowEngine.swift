@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
-// HapticGlow — keyboard glow renderer (240 Hz music / 60 Hz ambient) with every GlowMode.
+// Halolume — keyboard glow renderer (240 Hz music / 60 Hz ambient) with every GlowMode.
 //
 // All shapes are computed in PERCEIVED brightness (0...1, roughly lightness) and mapped to the
 // hardware drive level with one power curve (`GlowEngine.drivePower`), so fades look even to the eye

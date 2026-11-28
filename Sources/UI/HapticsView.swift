@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Trackpad Haptics: mode cards, strength / cutoff / punch / pitch, test thump, live readout.
 import SwiftUI
@@ -30,7 +30,7 @@ struct HapticsView: View {
                 PageHeader(title: "Trackpad Haptics", subtitle: "Feel your music through the Force Touch trackpad.")
                 if AppModel.silentLaunch && !SnapshotMode.active {
                     ScreenNotice(symbol: "speaker.slash", title: "Haptics are off for this session",
-                                 message: "Haptics are off for this session (started in test mode). Relaunch HapticGlow to turn them on.",
+                                 message: "Haptics are off for this session (started in test mode). Relaunch Halolume to turn them on.",
                                  actionTitle: "Relaunch", action: { relaunchApp() })
                 }
                 if let msg = unavailableMessage {

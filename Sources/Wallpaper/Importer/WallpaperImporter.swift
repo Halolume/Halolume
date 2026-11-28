@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 import Foundation
 
 extension WallpaperImportError: LocalizedError {
     var errorDescription: String? {
         switch self {
-        case .unsupportedSite: return "That link is not one HapticGlow can import from. Paste a page link or a direct image or video link."
+        case .unsupportedSite: return "That link is not one Halolume can import from. Paste a page link or a direct image or video link."
         case .notFound: return "No downloadable image or video was found at that link. It may have been removed."
-        case .needsLogin: return "This item needs a login to view. HapticGlow only imports media that a logged-out visitor can see."
+        case .needsLogin: return "This item needs a login to view. Halolume only imports media that a logged-out visitor can see."
         case .network(let m): return "The download failed. \(m)"
-        case .invalidMedia: return "The file at that link is not an image or video HapticGlow can use."
+        case .invalidMedia: return "The file at that link is not an image or video Halolume can use."
         }
     }
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Sidebar: app header with running dot, three sections, per-engine status dots.
 import SwiftUI
@@ -61,7 +61,7 @@ private struct SidebarHeader: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text("HapticGlow")
+            Text("Halolume")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
             Circle()

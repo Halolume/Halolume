@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+# Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 # Original pixel-art loop: sunrise over calm water, same palette as the app icon.
 # Usage: python3 harbor.py <out.gif>
 import math, random, sys

@@ -1,6 +1,6 @@
-# Releasing HapticGlow
+# Releasing Halolume
 
-Releases are built by `.github/workflows/release.yml` when a tag starting with `v` is pushed. The workflow builds the app, signs it, wraps it in a DMG, and attaches the versioned DMG, a fixed-name `HapticGlow.dmg` copy, and a SHA-256 file for each to a GitHub Release with generated notes.
+Releases are built by `.github/workflows/release.yml` when a tag starting with `v` is pushed. The workflow builds the app, signs it, wraps it in a DMG, and attaches the versioned DMG, a fixed-name `Halolume.dmg` copy, and a SHA-256 file for each to a GitHub Release with generated notes.
 
 ## Cut a release
 
@@ -21,14 +21,14 @@ To try the packaging locally without a tag:
 
 ```sh
 ./build.sh release
-scripts/make_dmg.sh              # writes build/HapticGlow-<version>.dmg
+scripts/make_dmg.sh              # writes build/Halolume-<version>.dmg
 ```
 
 ## Signing modes
 
 Without any secrets, the workflow signs the app ad-hoc. Gatekeeper warns on first launch; the README explains the right-click > Open step and the `xattr` alternative. macOS also asks again for System Audio Recording and Input Monitoring after each update, because an ad-hoc signature changes with every build.
 
-With a Developer ID certificate, the same workflow signs with the hardened runtime and `Resources/HapticGlow.entitlements`, signs the DMG, notarizes it with Apple, and staples the ticket. Users then open the app without a warning.
+With a Developer ID certificate, the same workflow signs with the hardened runtime and `Resources/Halolume.entitlements`, signs the DMG, notarizes it with Apple, and staples the ticket. Users then open the app without a warning.
 
 ## Add the signing secrets later
 

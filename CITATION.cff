@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use HapticGlow, please cite it as below."
-title: HapticGlow
+message: "If you use Halolume, please cite it as below."
+title: Halolume
 type: software
 abstract: "A native macOS app that drives keyboard backlight, Force Touch trackpad haptics and mechanical key sounds from system audio."
 authors:

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Live Wallpaper: library grid, import, per-display assignment, fit, pause rules, playlist.
 import SwiftUI
@@ -44,7 +44,7 @@ struct WallpaperPage: View {
             Button("Continue") { if let id = pendingID { commitApply(id) } }
             Button("Cancel", role: .cancel) { pendingID = nil }
         } message: {
-            Text("macOS is using an Apple dynamic or aerial wallpaper. HapticGlow will replace the desktop picture with a still of your live wallpaper so the lock screen matches. When you turn the engine off, pick your Apple wallpaper again in System Settings, Wallpaper.")
+            Text("macOS is using an Apple dynamic or aerial wallpaper. Halolume will replace the desktop picture with a still of your live wallpaper so the lock screen matches. When you turn the engine off, pick your Apple wallpaper again in System Settings, Wallpaper.")
         }
     }
 
@@ -238,11 +238,11 @@ struct WallpaperPage: View {
     @ViewBuilder private var lockStatusLine: some View {
         if let c = desktopChoice {
             if c.isAerial && c.isOurs {
-                note("info", "Desktop choice is a HapticGlow clip: it plays on the lock screen.")
+                note("info", "Desktop choice is a Halolume clip: it plays on the lock screen.")
             } else if c.isAerial {
-                note("info", "Desktop choice is an Apple Aerial. HapticGlow will not replace it with a still.")
+                note("info", "Desktop choice is an Apple Aerial. Halolume will not replace it with a still.")
             } else if LockScreenInstaller.hasAnyInstalled() {
-                note("symbol", "A HapticGlow clip is installed but not chosen. Pick it under HapticGlow in Wallpaper settings.")
+                note("symbol", "A Halolume clip is installed but not chosen. Pick it under Halolume in Wallpaper settings.")
             }
         }
     }

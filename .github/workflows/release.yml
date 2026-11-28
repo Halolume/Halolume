@@ -70,21 +70,21 @@ jobs:
           MACOS_SIGN_ID: ${{ secrets.MACOS_SIGN_ID }}
         run: |
           codesign --force --deep --sign "$MACOS_SIGN_ID" --options runtime --timestamp \
-            --entitlements Resources/HapticGlow.entitlements build/HapticGlow.app
-          codesign --verify --deep --strict --verbose=2 build/HapticGlow.app
+            --entitlements Resources/Halolume.entitlements build/Halolume.app
+          codesign --verify --deep --strict --verbose=2 build/Halolume.app
 
       - name: Sign app (ad-hoc)
         if: env.HAVE_CERT != 'true'
         run: |
           codesign --force --deep --sign - --options runtime \
-            --entitlements Resources/HapticGlow.entitlements build/HapticGlow.app
-          codesign --verify --deep --strict build/HapticGlow.app
+            --entitlements Resources/Halolume.entitlements build/Halolume.app
+          codesign --verify --deep --strict build/Halolume.app
 
       - name: Create DMG
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          scripts/make_dmg.sh build/HapticGlow.app "build/HapticGlow-$VERSION.dmg"
-          echo "DMG=build/HapticGlow-$VERSION.dmg" >> "$GITHUB_ENV"
+          scripts/make_dmg.sh build/Halolume.app "build/Halolume-$VERSION.dmg"
+          echo "DMG=build/Halolume-$VERSION.dmg" >> "$GITHUB_ENV"
 
       - name: Sign DMG (Developer ID)
         if: env.HAVE_CERT == 'true'
@@ -110,10 +110,10 @@ jobs:
           shasum -a 256 "$(basename "$DMG")" > "$(basename "$DMG").sha256"
           cat "$(basename "$DMG").sha256"
           # Same DMG under a fixed name, so the README can link straight to
-          # releases/latest/download/HapticGlow.dmg.
-          cp "$(basename "$DMG")" HapticGlow.dmg
-          shasum -a 256 HapticGlow.dmg > HapticGlow.dmg.sha256
-          cat HapticGlow.dmg.sha256
+          # releases/latest/download/Halolume.dmg.
+          cp "$(basename "$DMG")" Halolume.dmg
+          shasum -a 256 Halolume.dmg > Halolume.dmg.sha256
+          cat Halolume.dmg.sha256
 
       - name: Remove signing keychain
         if: always() && env.KEYCHAIN != ''
@@ -124,6 +124,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            --title "HapticGlow ${GITHUB_REF_NAME#v}" \
+            --title "Halolume ${GITHUB_REF_NAME#v}" \
             --generate-notes --verify-tag \
-            "$DMG" "$DMG.sha256" build/HapticGlow.dmg build/HapticGlow.dmg.sha256
+            "$DMG" "$DMG.sha256" build/Halolume.dmg build/Halolume.dmg.sha256

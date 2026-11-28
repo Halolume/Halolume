@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Pure editing of the wallpaper store (Store/Index.plist): point the `Idle` (screen saver / lock screen) choice at a still picture, and put it back.
 import Foundation
@@ -8,14 +8,14 @@ enum LockScreenIndex {
     typealias Dict = [String: Any]
 
     static let imageProvider = "com.apple.wallpaper.choice.image"
-    /// Every still HapticGlow sets lives in a folder with this name, which is how our own choices are recognised.
+    /// Every still Halolume sets lives in a folder with this name, which is how our own choices are recognised.
     static let stillsFolderName = "LockScreenStills"
 
     enum IndexError: Error, LocalizedError {
         case unreadable, noTemplate
         var errorDescription: String? {
             switch self {
-            case .unreadable: return "The wallpaper settings file is not in a layout this version of HapticGlow knows."
+            case .unreadable: return "The wallpaper settings file is not in a layout this version of Halolume knows."
             case .noTemplate: return "The wallpaper settings hold no picture choice to copy the layout from."
             }
         }

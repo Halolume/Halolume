@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
-// Pure editing of an Aerial catalog (entries.json): add, replace and remove HapticGlow entries.
+// Pure editing of an Aerial catalog (entries.json): add, replace and remove Halolume entries.
 import Foundation
 import CryptoKit
 
@@ -10,7 +10,7 @@ enum LockScreenCatalog {
     static let customerPath = "/Library/Application Support/com.apple.idleassetsd/Customer"
     static let videoFolder = "4KSDR240FPS"
     static let previewFolder = "snapshots"
-    /// Fixed ids so every install lands in the same "HapticGlow" category and can be found again.
+    /// Fixed ids so every install lands in the same "Halolume" category and can be found again.
     static let categoryID = "6C0E4A1B-5D2F-4F7A-9B3C-8A1D2E3F4A5B"
     static let subcategoryID = "A3F1C7D2-8E4B-4B6A-9C5D-1E2F3A4B5C6D"
     static let shotPrefix = "HAPTICGLOW_"
@@ -28,7 +28,7 @@ enum LockScreenCatalog {
         var errorDescription: String? {
             switch self {
             case .malformed: return "The existing Aerial catalog (entries.json) is not in the expected format, so nothing was changed."
-            case .unexpectedSchema(let why): return "The Aerial catalog has a layout this version of HapticGlow does not know (\(why)), so nothing was changed."
+            case .unexpectedSchema(let why): return "The Aerial catalog has a layout this version of Halolume does not know (\(why)), so nothing was changed."
             }
         }
     }
@@ -83,13 +83,13 @@ enum LockScreenCatalog {
         guard template(in: assets) != nil else { throw CatalogError.unexpectedSchema("no asset with a 4K video URL") }
     }
 
-    /// Ids of HapticGlow entries already in the catalog.
+    /// Ids of Halolume entries already in the catalog.
     static func installedIDs(in data: Data?) -> [String] {
         guard let o = try? parse(data), let assets = o["assets"] as? [JSON] else { return [] }
         return assets.filter(isOurs).compactMap { $0["id"] as? String }
     }
 
-    /// Adds or replaces `asset` (and the HapticGlow category). Every entry that is not ours is kept as it was.
+    /// Adds or replaces `asset` (and the Halolume category). Every entry that is not ours is kept as it was.
     static func adding(_ asset: Asset, to data: Data?, links: Links) throws -> Data {
         var o = try parse(data)
         guard o["assets"] == nil || o["assets"] is [JSON], o["categories"] == nil || o["categories"] is [JSON] else { throw CatalogError.malformed }
@@ -118,15 +118,15 @@ enum LockScreenCatalog {
         let rep = (ours.first?["id"] as? String) ?? asset.id
         let cat: JSON = [
             "id": categoryID,
-            "localizedNameKey": "HapticGlow",
-            "localizedDescriptionKey": "HapticGlow",
+            "localizedNameKey": "Halolume",
+            "localizedDescriptionKey": "Halolume",
             "preferredOrder": -1,
             "previewImage": preview,
             "representativeAssetID": rep,
             "subcategories": [[
                 "id": subcategoryID,
-                "localizedNameKey": "HapticGlow",
-                "localizedDescriptionKey": "HapticGlow",
+                "localizedNameKey": "Halolume",
+                "localizedDescriptionKey": "Halolume",
                 "preferredOrder": 0,
                 "combineVariants": true,
                 "previewImage": preview,
@@ -139,7 +139,7 @@ enum LockScreenCatalog {
         return try encode(o)
     }
 
-    /// Drops every HapticGlow entry and the HapticGlow category, leaving all other entries untouched.
+    /// Drops every Halolume entry and the Halolume category, leaving all other entries untouched.
     static func removingOurs(from data: Data?) throws -> (data: Data, removedIDs: [String]) {
         var o = try parse(data)
         guard o["assets"] == nil || o["assets"] is [JSON], o["categories"] == nil || o["categories"] is [JSON] else { throw CatalogError.malformed }

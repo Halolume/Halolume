@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="128" height="128" alt="HapticGlow icon">
+  <img src="docs/images/icon.png" width="128" height="128" alt="Halolume icon">
 </p>
 
-<h1 align="center">HapticGlow</h1>
+<h1 align="center">Halolume</h1>
 
 <p align="center">
-  Keyboard backlight, Force Touch trackpad haptics and mechanical key sounds for macOS.
+  Keyboard backlight, Force Touch trackpad haptics and mechanical key sounds for macOS. Formerly HapticGlow.
 </p>
 
 <p align="center">
-  <a href="https://github.com/VA24d/HapticGlow/releases/latest/download/HapticGlow.dmg">Download</a> &middot;
+  <a href="https://github.com/VA24d/HapticGlow/releases/latest/download/Halolume.dmg">Download</a> &middot;
   <a href="docs/README.md">Docs</a> &middot;
   <a href="https://github.com/VA24d/HapticGlow/releases">Releases</a>
 </p>
@@ -22,10 +22,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/dashboard.png" width="760" alt="HapticGlow dashboard">
+  <img src="docs/images/dashboard.png" width="760" alt="Halolume dashboard">
 </p>
 
-HapticGlow is a native Swift and SwiftUI app that reads macOS system audio in memory to pulse the built-in keyboard backlight and Force Touch trackpad actuator in time with playback, and plays recorded switch sounds on key presses. It captures audio via Core Audio process taps (with ScreenCaptureKit as a fallback), without a virtual audio device or microphone.
+Halolume is a native Swift and SwiftUI app that reads macOS system audio in memory to pulse the built-in keyboard backlight and Force Touch trackpad actuator in time with playback, and plays recorded switch sounds on key presses. It captures audio via Core Audio process taps (with ScreenCaptureKit as a fallback), without a virtual audio device or microphone.
 
 ## Requirements
 
@@ -50,12 +50,12 @@ HapticGlow is a native Swift and SwiftUI app that reads macOS system audio in me
 
 ## Install
 
-Download [HapticGlow.dmg](https://github.com/VA24d/HapticGlow/releases/latest/download/HapticGlow.dmg) from the latest release, open the disk image, and drag `HapticGlow.app` to `Applications`. Older versions and release notes are on [Releases](https://github.com/VA24d/HapticGlow/releases). Each release also includes a `.sha256` checksum file.
+Download [Halolume.dmg](https://github.com/VA24d/HapticGlow/releases/latest/download/Halolume.dmg) from the latest release, open the disk image, and drag `Halolume.app` to `Applications`. Older versions and release notes are on [Releases](https://github.com/VA24d/HapticGlow/releases). Each release also includes a `.sha256` checksum file.
 
-Releases are currently ad-hoc signed and not notarized. On first launch, right-click `HapticGlow.app` in `Applications`, choose Open, and confirm Open in the dialog. If Gatekeeper still blocks it, clear the quarantine attribute once:
+Releases are currently ad-hoc signed and not notarized. On first launch, right-click `Halolume.app` in `Applications`, choose Open, and confirm Open in the dialog. If Gatekeeper still blocks it, clear the quarantine attribute once:
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/HapticGlow.app
+xattr -dr com.apple.quarantine /Applications/Halolume.app
 ```
 
 Because an ad-hoc signature changes with every build, macOS prompts again for System Audio Recording and Input Monitoring after updates.
@@ -68,21 +68,21 @@ Because an ad-hoc signature changes with every build, macOS prompts again for Sy
 | Screen & System Audio Recording | Fallback path when audio source is set to `Screen Capture Audio`; the screen is not read or stored. |
 | Input Monitoring | Global key events for key sounds, typing glow, typing practice and opening Logitech MX Keys HID reports. |
 
-The Permissions page tracks those three grants and opens the matching System Settings panes. If Auto trackpad haptics runs while a Safari or Chromium browser is playing, macOS prompts once for Automation so HapticGlow can check the active tab URL; if declined, Auto falls back to local audio analysis. See [docs/troubleshooting.md](docs/troubleshooting.md) if macOS ignores a grant after a rebuild.
+The Permissions page tracks those three grants and opens the matching System Settings panes. If Auto trackpad haptics runs while a Safari or Chromium browser is playing, macOS prompts once for Automation so Halolume can check the active tab URL; if declined, Auto falls back to local audio analysis. See [docs/troubleshooting.md](docs/troubleshooting.md) if macOS ignores a grant after a rebuild.
 
 ## Privacy
 
-HapticGlow makes no network connections and collects no telemetry or crash reports. Audio buffers and key events stay in memory, and diagnostic logs stay locally at `~/Library/Logs/HapticGlow/hapticglow.log`. See [PRIVACY.md](PRIVACY.md).
+Halolume makes no network connections and collects no telemetry or crash reports. Audio buffers and key events stay in memory, and diagnostic logs stay locally at `~/Library/Logs/Halolume/hapticglow.log`. See [PRIVACY.md](PRIVACY.md).
 
 ## Build from source
 
-HapticGlow compiles with `swiftc` using the Swift 6.2 Command Line Tools (`arm64-apple-macos26.0`), with no Xcode project or SwiftPM manifest.
+Halolume compiles with `swiftc` using the Swift 6.2 Command Line Tools (`arm64-apple-macos26.0`), with no Xcode project or SwiftPM manifest.
 
 ```sh
 git clone https://github.com/VA24d/HapticGlow.git
-cd HapticGlow
-./build.sh              # release build -> build/HapticGlow.app
-./build.sh install      # release build and copy to /Applications/HapticGlow.app
+cd Halolume
+./build.sh              # release build -> build/Halolume.app
+./build.sh install      # release build and copy to /Applications/Halolume.app
 ./build.sh typecheck    # type-check only
 ```
 
@@ -114,10 +114,10 @@ Report security issues privately through GitHub Security Advisories as described
 
 ## Credits
 
-HapticGlow adapts code from MagicKey (XiaoSong1223), nospeaker (Cody Collier / os6) and Thock (kamillobinski), and takes design ideas from Clacky (jasonzh0). The bundled key sound packs come from [kbsim](https://github.com/tplai/kbsim) by Thomas Lai under the MIT License. See [CREDITS.md](CREDITS.md) and [Sounds/CREDITS.md](Sounds/CREDITS.md).
+Halolume adapts code from MagicKey (XiaoSong1223), nospeaker (Cody Collier / os6) and Thock (kamillobinski), and takes design ideas from Clacky (jasonzh0). The bundled key sound packs come from [kbsim](https://github.com/tplai/kbsim) by Thomas Lai under the MIT License. See [CREDITS.md](CREDITS.md) and [Sounds/CREDITS.md](Sounds/CREDITS.md).
 
 ## License
 
-HapticGlow is licensed under the GNU General Public License, version 3 only ([LICENSE.md](LICENSE.md)), with an attribution term under section 7(b) in [NOTICE.md](NOTICE.md): copies and forks keep `NOTICE.md` and the notice **"HapticGlow by Vijay A (https://github.com/VA24d/HapticGlow)"**. Works based on HapticGlow preserve that notice in their legal notices, in a `NOTICE` file, and in any About or legal-notices screen.
+Halolume is licensed under the GNU General Public License, version 3 only ([LICENSE.md](LICENSE.md)), with an attribution term under section 7(b) in [NOTICE.md](NOTICE.md): copies and forks keep `NOTICE.md` and the notice **"Halolume by Vijay A (https://github.com/VA24d/HapticGlow)"**. Works based on Halolume preserve that notice in their legal notices, in a `NOTICE` file, and in any About or legal-notices screen.
 
 The sound files in `Sounds/` remain under the MIT License ([Sounds/LICENSE-kbsim.txt](Sounds/LICENSE-kbsim.txt)). Usage terms are in [TERMS.md](TERMS.md).

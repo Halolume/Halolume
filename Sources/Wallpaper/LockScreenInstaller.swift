@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Opt-in "Use on lock screen": exports an item, then installs it as a custom Aerial entry in one admin-authorised step.
 import AppKit
@@ -38,7 +38,7 @@ enum LockScreenInstaller {
 
     static var customerURL: URL { URL(fileURLWithPath: LockScreenCatalog.customerPath, isDirectory: true) }
     static var entriesURL: URL { customerURL.appendingPathComponent("entries.json") }
-    /// The app's own data folder (`HapticGlow` in Application Support); a sibling of the test base when one is set.
+    /// The app's own data folder (`Halolume` in Application Support); a sibling of the test base when one is set.
     static var workRoot: URL {
         userBaseOverride.map { $0.deletingLastPathComponent().appendingPathComponent("HapticGlowData", isDirectory: true) }
             ?? WallpaperLibrary.defaultRoot.deletingLastPathComponent()
@@ -78,7 +78,7 @@ enum LockScreenInstaller {
         return (try? Data(contentsOf: indexURL)).flatMap { try? LockScreenIndex.decode($0).root }.map { LockScreenIndex.ourIdleCount($0) > 0 } ?? false
     }
 
-    private static let afterInstall = "Choose %@ under HapticGlow in Wallpaper settings. The lock screen plays it; the desktop keeps the live wallpaper. If it is not listed yet, sign out and back in."
+    private static let afterInstall = "Choose %@ under Halolume in Wallpaper settings. The lock screen plays it; the desktop keeps the live wallpaper. If it is not listed yet, sign out and back in."
 
     // MARK: Install
 
@@ -143,7 +143,7 @@ enum LockScreenInstaller {
         return String(format: afterInstall, item.title)
     }
 
-    /// Removes only HapticGlow entries (and their files) and leaves every other entry as it was.
+    /// Removes only Halolume entries (and their files) and leaves every other entry as it was.
     static func removeAll() async throws -> String {
         let user = userCatalogPresent
         let hadStill = (try? Data(contentsOf: indexURL)).flatMap { try? LockScreenIndex.decode($0).root }.map { LockScreenIndex.ourIdleCount($0) > 0 } ?? false
@@ -227,7 +227,7 @@ enum LockScreenInstaller {
         guard (try? LockScreenCatalog.checkUserSchema(data)) != nil else {
             Log.write("[wallpaper] lock screen: catalog was replaced but its layout is unknown, entries not re-added"); return 0
         }
-        Log.write("[wallpaper] lock screen: macOS replaced the Aerial catalog, \(missing.count) HapticGlow entr\(missing.count == 1 ? "y" : "ies") missing")
+        Log.write("[wallpaper] lock screen: macOS replaced the Aerial catalog, \(missing.count) Halolume entr\(missing.count == 1 ? "y" : "ies") missing")
         var next = data
         do {
             for m in missing {
@@ -321,14 +321,14 @@ enum LockScreenInstaller {
 
     /// A private (0700) folder inside the user's temp folder, named by the app. The script refuses anything else.
     private static func makeStage() throws -> URL {
-        let u = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true).appendingPathComponent("HapticGlowLock-\(UUID().uuidString)", isDirectory: true)
+        let u = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true).appendingPathComponent("HalolumeLock-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: u, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
         return u
     }
 
     /// Timestamped copy of the catalog as macOS wrote it: in the app's folder, and next to the file when `next` is given
-    /// (the admin script keeps its own copy for the system catalog). Only taken while the catalog holds no HapticGlow
-    /// entry, so every backup is a pre-HapticGlow original, including after macOS refreshes the catalog.
+    /// (the admin script keeps its own copy for the system catalog). Only taken while the catalog holds no Halolume
+    /// entry, so every backup is a pre-Halolume original, including after macOS refreshes the catalog.
     private static func backUpOriginal(_ existing: Data?, next: URL?) throws {
         guard let existing, !existing.isEmpty, LockScreenCatalog.installedIDs(in: existing).isEmpty else { return }
         let fm = FileManager.default

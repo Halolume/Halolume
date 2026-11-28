@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 import Foundation
 
@@ -12,7 +12,7 @@ struct FetchedResource: @unchecked Sendable {
 }
 
 enum ImportNet {
-    static let userAgent = "HapticGlow/2.x (macOS wallpaper importer)"
+    static let userAgent = "Halolume/2.x (macOS wallpaper importer)"
     static let maxFileBytes: Int64 = 300 * 1024 * 1024
     static let maxPageBytes: Int64 = 8 * 1024 * 1024
 

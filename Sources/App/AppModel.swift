@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // AppModel — the single observable the UI binds to. Owns persistence and engine wiring.
 // Stable interface between the engines and the UI: the property and method names below are what the views use.
@@ -362,7 +362,7 @@ final class AppModel {
         guard !hasInputMonitoring else { return }
         Log.write("[perm] Input Monitoring request returned without a grant; opening Settings")
         openPrivacySettings(.inputMonitoring)
-        showToast("Turn on HapticGlow in Input Monitoring. If it is already on, remove it with − and add it again.")
+        showToast("Turn on Halolume in Input Monitoring. If it is already on, remove it with − and add it again.")
     }
 
     func openPrivacySettings(_ pane: PrivacyPane) { NSWorkspace.shared.open(pane.url) }
