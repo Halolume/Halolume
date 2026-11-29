@@ -100,7 +100,9 @@ enum LockScreenPassthrough {
     /// A video can be copied into the lock-screen loop without re-encoding when the export would not change a pixel:
     /// HEVC, already 3840x2160 and upright, filled (fill of a 16:9 4K frame into the 4K canvas is the identity for any
     /// screen shape), at a normal frame rate.
-    static func eligible(fill: Bool, width: Double, height: Double, upright: Bool, hevc: Bool, fps: Double) -> Bool {
-        fill && upright && hevc && width == 3840 && height == 2160 && fps >= 23.5 && fps <= 60.5
+    /// `rec709`: the track is tagged Rec.709 (primaries, transfer and matrix). The lock screen shows an untagged clip
+    /// as black, so untagged video is encoded (the encoder tags it).
+    static func eligible(fill: Bool, width: Double, height: Double, upright: Bool, hevc: Bool, rec709: Bool, fps: Double) -> Bool {
+        fill && upright && hevc && rec709 && width == 3840 && height == 2160 && fps >= 23.5 && fps <= 60.5
     }
 }

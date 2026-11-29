@@ -349,9 +349,17 @@ enum LockScreenExporter {
         let total = Int64((totalClipDuration.seconds * Double(fps)).rounded())
         let srcFps = max(24, min(Int32(nominal > 0 ? nominal.rounded() : 30), 60))
 
-        let hevc = try await track.load(.formatDescriptions).contains { CMFormatDescriptionGetMediaSubType($0) == kCMVideoCodecType_HEVC }
+        let formats = try await track.load(.formatDescriptions)
+        let hevc = formats.contains { CMFormatDescriptionGetMediaSubType($0) == kCMVideoCodecType_HEVC }
+        let rec709 = !formats.isEmpty && formats.allSatisfy { f in
+            func tag(_ key: CFString) -> String? { CMFormatDescriptionGetExtension(f, extensionKey: key) as? String }
+            let bt709 = kCMFormatDescriptionColorPrimaries_ITU_R_709_2 as String
+            return tag(kCMFormatDescriptionExtension_ColorPrimaries) == bt709
+                && tag(kCMFormatDescriptionExtension_TransferFunction) == bt709
+                && tag(kCMFormatDescriptionExtension_YCbCrMatrix) == bt709
+        }
         if LockScreenPassthrough.eligible(fill: fit == .fill, width: natural.width, height: natural.height,
-                                          upright: transform.isIdentity, hevc: hevc, fps: Double(nominal)) {
+                                          upright: transform.isIdentity, hevc: hevc, rec709: rec709, fps: Double(nominal)) {
             do {
                 try await passthroughVideo(track, clip: clip, repeats: repCount, to: mov)
                 Log.write("[wallpaper] lock screen: copied the 4K HEVC video without re-encoding (\(repCount)x \(Int(clip.seconds)) s)")
