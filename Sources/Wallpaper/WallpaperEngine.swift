@@ -133,7 +133,7 @@ final class WallpaperEngine {
         for screen in NSScreen.screens {
             guard let key = DisplayKey.of(screen) else { continue }
             seen.insert(key)
-            guard let id = itemID(for: key), let item = library.item(id) else {
+            guard let id = itemID(for: key), let base = library.item(id) else {
                 if let s = slots[key] {
                     s.surface.shutdown(); s.window.orderOut(nil); s.window.close(); slots[key] = nil
                     Log.write("[wallpaper] display \(key.prefix(8)) \(screen.localizedName): no item assigned, window removed")
@@ -141,10 +141,12 @@ final class WallpaperEngine {
                 loggedState[key] = nil
                 continue
             }
-            let fit = config.fitOverrides[id] ?? item.defaultFit
+            let fit = config.fitOverrides[id] ?? base.defaultFit
             let backing = screen.backingScaleFactor
             let px = CGSize(width: (screen.frame.width * backing).rounded(), height: (screen.frame.height * backing).rounded())
-            let sig = "\(id)|\(fit.rawValue)|\(config.frameRateCap)|\(Int(px.width))x\(Int(px.height))|\(backing)"
+            // The rendering closest to this screen's shape (a MacBook cut on the built-in panel, 16:9 on a 4K display).
+            let item = base.resolved(for: px)
+            let sig = "\(id)|\(item.mediaFile)|\(fit.rawValue)|\(config.frameRateCap)|\(Int(px.width))x\(Int(px.height))|\(backing)"
             if var slot = slots[key] {
                 slot.window.place(on: screen)
                 if !slot.window.isVisible { slot.window.orderBack(nil); slot.window.place(on: screen) }
@@ -186,7 +188,7 @@ final class WallpaperEngine {
     }
 
     private func makeSurface(_ item: WallpaperInfo, fit: WallpaperFit, screenPixels: CGSize, window: DesktopWindow) -> WallpaperSurface {
-        let v = WallpaperSurface(info: item, mediaURL: library.mediaURL(item), stillURL: library.stillURL(item.id),
+        let v = WallpaperSurface(info: item, mediaURL: library.mediaURL(item), stillURL: library.stillURL(item),
                                  fit: fit, fpsCap: config.frameRateCap, screenPixels: screenPixels)
         window.contentView = v
         v.frame = NSRect(origin: .zero, size: window.frame.size)
@@ -212,7 +214,7 @@ final class WallpaperEngine {
         }
         if LockScreenInstaller.isInstalled(itemID: item.id) { return }
         DesktopPictureSync.backUpIfNeeded(screen: screen, key: key, libraryRoot: library.root)
-        let stillURL = library.stillURL(item.id)
+        let stillURL = library.stillURL(item)
         let dir = library.folder(item.id)
         let px = CGSize(width: (screen.frame.width * screen.backingScaleFactor).rounded(), height: (screen.frame.height * screen.backingScaleFactor).rounded())
         let backing = screen.backingScaleFactor

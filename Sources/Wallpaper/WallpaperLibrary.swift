@@ -69,9 +69,40 @@ struct WallpaperInfo: Codable, Identifiable, Equatable, Sendable {
     var isPixelArt: Bool
     var added: Date
     var mediaFile: String
+    /// Still frame file; nil means "still.png".
+    var stillFile: String? = nil
+    /// Other renderings of the same wallpaper for other screen shapes (e.g. a MacBook-shaped cut next to a 16:9 one).
+    /// Each screen gets the rendering whose shape is closest to its own.
+    var variants: [WallpaperVariant]? = nil
 
     var defaultFit: WallpaperFit { isPixelArt ? .pixelArt : .fill }
-    var sizeText: String { "\(pixelWidth) × \(pixelHeight)" }
+    var sizeText: String {
+        let extra = (variants ?? []).map { " · \($0.pixelWidth) × \($0.pixelHeight)" }.joined()
+        return "\(pixelWidth) × \(pixelHeight)\(extra)"
+    }
+
+    /// The rendering to show on a screen of `screenPixels`: this item, or a copy pointing at the closest variant.
+    func resolved(for screenPixels: CGSize) -> WallpaperInfo {
+        guard let variants, !variants.isEmpty else { return self }
+        let sizes = [CGSize(width: pixelWidth, height: pixelHeight)] + variants.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) }
+        let i = WallpaperVariantPicker.bestIndex(sizes: sizes, screen: screenPixels)
+        guard i > 0 else { return self }
+        let v = variants[i - 1]
+        var copy = self
+        copy.mediaFile = v.file
+        copy.stillFile = v.still
+        copy.pixelWidth = v.pixelWidth
+        copy.pixelHeight = v.pixelHeight
+        copy.variants = nil
+        return copy
+    }
+}
+
+struct WallpaperVariant: Codable, Equatable, Sendable {
+    var file: String
+    var still: String?
+    var pixelWidth: Int
+    var pixelHeight: Int
 }
 
 enum WallpaperLibraryError: Error, LocalizedError {
@@ -111,6 +142,8 @@ final class WallpaperLibrary {
     func mediaURL(_ item: WallpaperInfo) -> URL { folder(item.id).appendingPathComponent(item.mediaFile) }
     func thumbURL(_ id: String) -> URL { folder(id).appendingPathComponent("thumb.jpg") }
     func stillURL(_ id: String) -> URL { folder(id).appendingPathComponent("still.png") }
+    /// Still of the rendering `item` points at (see `WallpaperInfo.resolved(for:)`).
+    func stillURL(_ item: WallpaperInfo) -> URL { folder(item.id).appendingPathComponent(item.stillFile ?? "still.png") }
     func item(_ id: String?) -> WallpaperInfo? { id.flatMap { i in items.first { $0.id == i } } }
 
     // MARK: Persistence

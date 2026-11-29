@@ -55,6 +55,14 @@ import Foundation
         check(!LockScreenPassthrough.eligible(fill: true, width: 3840, height: 2160, upright: true, hevc: true, rec709: true, fps: 120), "120 fps re-encodes")
         check(!LockScreenPassthrough.eligible(fill: true, width: 3840, height: 2160, upright: true, hevc: true, rec709: false, fps: 30), "untagged colour re-encodes")
 
+        // Each screen gets the rendering closest to its shape.
+        let sizes = [CGSize(width: 3840, height: 2160), CGSize(width: 3600, height: 2338)]
+        check(WallpaperVariantPicker.bestIndex(sizes: sizes, screen: CGSize(width: 3024, height: 1964)) == 1, "MacBook panel picks the Mac cut")
+        check(WallpaperVariantPicker.bestIndex(sizes: sizes, screen: CGSize(width: 3840, height: 2160)) == 0, "4K display picks 16:9")
+        check(WallpaperVariantPicker.bestIndex(sizes: sizes, screen: CGSize(width: 5120, height: 1440)) == 0, "ultrawide picks the wider one")
+        check(WallpaperVariantPicker.bestIndex(sizes: [sizes[0]], screen: CGSize(width: 3024, height: 1964)) == 0, "single rendering")
+        check(WallpaperVariantPicker.bestIndex(sizes: sizes, screen: .zero) == 0, "unknown screen keeps the main one")
+
         // Pixel-art fit covers the screen; whole-number scale only when it crops at most 1% more.
         check(WallpaperLayout.pixelArtScale(content: CGSize(width: 640, height: 360), screenPixels: CGSize(width: 3840, height: 2160)) == 6, "640x360 on 4K is 6x")
         let k = WallpaperLayout.pixelArtScale(content: CGSize(width: 640, height: 360), screenPixels: CGSize(width: 3600, height: 2338))

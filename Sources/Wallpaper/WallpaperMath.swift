@@ -166,6 +166,21 @@ enum DesktopPictureClassifier {
     }
 }
 
+enum WallpaperVariantPicker {
+    /// Index of the size whose aspect ratio is closest to the screen's (compared on a log scale, so 16:9 vs 16:10 and
+    /// 16:10 vs 16:9 count the same). Ties keep the earlier entry, so the main rendering wins.
+    static func bestIndex(sizes: [CGSize], screen: CGSize) -> Int {
+        guard screen.width > 0, screen.height > 0 else { return 0 }
+        let target = log(screen.width / screen.height)
+        var best = 0, bestErr = CGFloat.infinity
+        for (i, s) in sizes.enumerated() where s.width > 0 && s.height > 0 {
+            let err = abs(log(s.width / s.height) - target)
+            if err < bestErr - 1e-9 { best = i; bestErr = err }
+        }
+        return best
+    }
+}
+
 enum WallpaperPlaylist {
     static func next(after current: String?, in ids: [String]) -> String? {
         guard !ids.isEmpty else { return nil }

@@ -212,19 +212,20 @@ struct WallpaperPage: View {
                 if lockBusy { ProgressView().controlSize(.small) }
                 Button("Use on Lock Screen") {
                     let fit = model.wallpaper.fitOverrides[item.id] ?? item.defaultFit
+                    let shown = item.resolved(for: LockScreenExporter.targetSize(screen: NSScreen.main))
                     if followsLive {
                         // The group is chosen: put this item into the live entry now, no Settings round trip.
                         runLock {
-                            let changed = try await LockScreenInstaller.installLive(item: item, mediaURL: library.mediaURL(item), fit: fit, screen: NSScreen.main)
+                            let changed = try await LockScreenInstaller.installLive(item: shown, mediaURL: library.mediaURL(shown), fit: fit, screen: NSScreen.main)
                             return changed ? "The lock screen now plays \(item.title)." : "The lock screen already plays \(item.title)."
                         }
                     } else {
-                        runLock(openSettings: true) { try await LockScreenInstaller.install(item: item, mediaURL: library.mediaURL(item), fit: fit, screen: NSScreen.main) }
+                        runLock(openSettings: true) { try await LockScreenInstaller.install(item: shown, mediaURL: library.mediaURL(shown), fit: fit, screen: NSScreen.main) }
                     }
                 }
                     .controlSize(.small).disabled(lockBusy)
                     .help(followsLive ? "Plays this wallpaper on the lock screen now. The lock screen keeps following the wallpaper when it changes." : "")
-                Button("Use Still on Lock Screen") { runLock { try await LockScreenInstaller.useStill(item: item, stillURL: library.stillURL(item.id),
+                Button("Use Still on Lock Screen") { runLock { try await LockScreenInstaller.useStill(item: item, stillURL: library.stillURL(item.resolved(for: LockScreenExporter.targetSize(screen: NSScreen.main))),
                         fit: model.wallpaper.fitOverrides[item.id] ?? item.defaultFit, screen: NSScreen.main) } }
                     .controlSize(.small).disabled(lockBusy)
                 if LockScreenInstaller.hasAnyInstalled() {
