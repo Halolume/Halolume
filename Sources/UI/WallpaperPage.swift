@@ -210,10 +210,20 @@ struct WallpaperPage: View {
                 }
                 Spacer()
                 if lockBusy { ProgressView().controlSize(.small) }
-                Button("Use on Lock Screen") { runLock(openSettings: true) { try await LockScreenInstaller.install(item: item, mediaURL: library.mediaURL(item),
-                        fit: model.wallpaper.fitOverrides[item.id] ?? item.defaultFit, screen: NSScreen.main) } }
-                    .controlSize(.small).disabled(lockBusy || followsLive)
-                    .help(followsLive ? "The Halolume group is the Desktop choice, so the lock screen already plays the current wallpaper." : "")
+                Button("Use on Lock Screen") {
+                    let fit = model.wallpaper.fitOverrides[item.id] ?? item.defaultFit
+                    if followsLive {
+                        // The group is chosen: put this item into the live entry now, no Settings round trip.
+                        runLock {
+                            let changed = try await LockScreenInstaller.installLive(item: item, mediaURL: library.mediaURL(item), fit: fit, screen: NSScreen.main)
+                            return changed ? "The lock screen now plays \(item.title)." : "The lock screen already plays \(item.title)."
+                        }
+                    } else {
+                        runLock(openSettings: true) { try await LockScreenInstaller.install(item: item, mediaURL: library.mediaURL(item), fit: fit, screen: NSScreen.main) }
+                    }
+                }
+                    .controlSize(.small).disabled(lockBusy)
+                    .help(followsLive ? "Plays this wallpaper on the lock screen now. The lock screen keeps following the wallpaper when it changes." : "")
                 Button("Use Still on Lock Screen") { runLock { try await LockScreenInstaller.useStill(item: item, stillURL: library.stillURL(item.id),
                         fit: model.wallpaper.fitOverrides[item.id] ?? item.defaultFit, screen: NSScreen.main) } }
                     .controlSize(.small).disabled(lockBusy)
