@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Opt-in "Use on lock screen": exports an item, then installs it as a custom Aerial entry in one admin-authorised step.
 import AppKit
@@ -70,6 +70,27 @@ enum LockScreenInstaller {
         guard let d = try? Data(contentsOf: indexURL) else { return nil }
         let group = [LockScreenCatalog.categoryID, LockScreenCatalog.subcategoryID, LockScreenCatalog.liveAssetID]
         return DesktopChoiceReader.classify(indexData: d, ourIDs: Set(installedAssetIDs() + group))
+    }
+
+    /// Names of screens whose wallpaper in their current Space is not a Halolume clip, so their lock screen shows something else.
+    static func screensNotPlaying() -> [String] {
+        guard let d = try? Data(contentsOf: indexURL),
+              let root = (try? PropertyListSerialization.propertyList(from: d, options: [], format: nil)) as? [String: Any] else { return [] }
+        let ours = Set(installedAssetIDs() + [LockScreenCatalog.categoryID, LockScreenCatalog.subcategoryID, LockScreenCatalog.liveAssetID])
+        let config = UserDefaults(suiteName: "com.apple.spaces")?.dictionary(forKey: "SpacesDisplayConfiguration")
+        let monitors = (config?["Management Data"] as? [String: Any])?["Monitors"] as? [[String: Any]] ?? []
+        let spaces = DesktopChoiceReader.currentSpaces(monitors: monitors, mainDisplay: displayUUID(CGMainDisplayID()) ?? "")
+        return NSScreen.screens.compactMap { s in
+            guard let n = s.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber,
+                  let id = displayUUID(n.uint32Value) else { return nil }
+            let c = DesktopChoiceReader.classify(root: root, display: id, space: spaces[id], ourIDs: ours)
+            return (c?.isAerial == true && c?.isOurs == true) ? nil : s.localizedName
+        }
+    }
+
+    private static func displayUUID(_ id: CGDirectDisplayID) -> String? {
+        guard let u = CGDisplayCreateUUIDFromDisplayID(id)?.takeRetainedValue() else { return nil }
+        return (CFUUIDCreateString(nil, u) as String).uppercased()
     }
 
     static let wallpaperSettingsURL = URL(string: "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension")!

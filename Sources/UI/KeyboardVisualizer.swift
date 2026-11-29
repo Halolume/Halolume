@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Live MacBook Pro / MacBook Air keyboard: authentic Apple Silicon 14.5u proportions, black keys,
 // white backlit legends with subtle halo and under-key light bleed driven by perceived

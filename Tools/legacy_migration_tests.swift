@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Run (see build.sh for the VFS overlay flags needed on Command Line Tools):
 //   swiftc -parse-as-library -vfsoverlay build/overlay.yaml -Xcc -ivfsoverlay -Xcc build/overlay.yaml \
 //     -target arm64-apple-macos26.0 Sources/App/LegacyMigration.swift Tools/legacy_migration_tests.swift \

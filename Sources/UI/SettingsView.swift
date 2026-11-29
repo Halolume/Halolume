@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Settings: startup, menu bar, appearance, sensitivity, recovery, credits.
 import SwiftUI
@@ -147,8 +147,8 @@ struct SettingsView: View {
                             .padding(.horizontal, 5).padding(.vertical, 1)
                             .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.hairlineStrong, lineWidth: 0.5))
                     }
-                    if let repoURL = URL(string: "https://github.com/VA24d/HapticGlow") {
-                        Link("https://github.com/VA24d/HapticGlow", destination: repoURL)
+                    if let repoURL = URL(string: "https://github.com/Halolume/Halolume") {
+                        Link("https://github.com/Halolume/Halolume", destination: repoURL)
                             .font(Theme.Font.caption)
                             .foregroundStyle(Theme.accent)
                     }

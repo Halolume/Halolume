@@ -9,16 +9,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/VA24d/HapticGlow/releases/latest/download/Halolume.dmg">Download</a> &middot;
+  <a href="https://github.com/Halolume/Halolume/releases/latest/download/Halolume.dmg">Download</a> &middot;
   <a href="docs/README.md">Docs</a> &middot;
-  <a href="https://github.com/VA24d/HapticGlow/releases">Releases</a>
+  <a href="https://github.com/Halolume/Halolume/releases">Releases</a>
 </p>
 
 <p align="center">
   <a href="LICENSE.md"><img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-blue"></a>
   <img alt="macOS 26+" src="https://img.shields.io/badge/macOS-26%2B-lightgrey">
   <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple%20Silicon-arm64-lightgrey">
-  <a href="https://github.com/VA24d/HapticGlow/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/VA24d/HapticGlow/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/Halolume/Halolume/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Halolume/Halolume/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@ Halolume is a native Swift and SwiftUI app that reads macOS system audio in memo
 
 ## Install
 
-Download [Halolume.dmg](https://github.com/VA24d/HapticGlow/releases/latest/download/Halolume.dmg) from the latest release, open the disk image, and drag `Halolume.app` to `Applications`. Older versions and release notes are on [Releases](https://github.com/VA24d/HapticGlow/releases). Each release also includes a `.sha256` checksum file.
+Download [Halolume.dmg](https://github.com/Halolume/Halolume/releases/latest/download/Halolume.dmg) from the latest release, open the disk image, and drag `Halolume.app` to `Applications`. Older versions and release notes are on [Releases](https://github.com/Halolume/Halolume/releases). Each release also includes a `.sha256` checksum file.
 
 Releases are currently ad-hoc signed and not notarized. On first launch, right-click `Halolume.app` in `Applications`, choose Open, and confirm Open in the dialog. If Gatekeeper still blocks it, clear the quarantine attribute once:
 
@@ -79,7 +79,7 @@ Halolume makes no network connections and collects no telemetry or crash reports
 Halolume compiles with `swiftc` using the Swift 6.2 Command Line Tools (`arm64-apple-macos26.0`), with no Xcode project or SwiftPM manifest.
 
 ```sh
-git clone https://github.com/VA24d/HapticGlow.git
+git clone https://github.com/Halolume/Halolume.git
 cd Halolume
 ./build.sh              # release build -> build/Halolume.app
 ./build.sh install      # release build and copy to /Applications/Halolume.app
@@ -118,6 +118,6 @@ Halolume adapts code from MagicKey (XiaoSong1223), nospeaker (Cody Collier / os6
 
 ## License
 
-Halolume is licensed under the GNU General Public License, version 3 only ([LICENSE.md](LICENSE.md)), with an attribution term under section 7(b) in [NOTICE.md](NOTICE.md): copies and forks keep `NOTICE.md` and the notice **"Halolume by Vijay A (https://github.com/VA24d/HapticGlow)"**. Works based on Halolume preserve that notice in their legal notices, in a `NOTICE` file, and in any About or legal-notices screen.
+Halolume is licensed under the GNU General Public License, version 3 only ([LICENSE.md](LICENSE.md)), with an attribution term under section 7(b) in [NOTICE.md](NOTICE.md): copies and forks keep `NOTICE.md` and the notice **"Halolume by Vijay A (https://github.com/Halolume/Halolume)"**. Works based on Halolume preserve that notice in their legal notices, in a `NOTICE` file, and in any About or legal-notices screen.
 
 The sound files in `Sounds/` remain under the MIT License ([Sounds/LICENSE-kbsim.txt](Sounds/LICENSE-kbsim.txt)). Usage terms are in [TERMS.md](TERMS.md).

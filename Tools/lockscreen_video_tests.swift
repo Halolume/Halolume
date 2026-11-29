@@ -69,6 +69,28 @@ import Foundation
         check(abs(k - 2338.0 / 360) < 1e-9, "MacBook screen uses fill scale, got \(k)")
         let r = WallpaperLayout.rect(fit: .pixelArt, content: CGSize(width: 640, height: 360), bounds: CGSize(width: 1800, height: 1169), backing: 2)
         check(r.minX <= 0 && r.minY <= 0 && r.maxX >= 1800 && r.maxY >= 1169, "pixel art covers screen, got \(r)")
+        // Per display: the current Space's entry wins (the Dell showed a still there while the Mac played the clip).
+        func desk(_ provider: String, _ conf: Data?) -> [String: Any] {
+            var ch: [String: Any] = ["Provider": provider]; if let conf { ch["Configuration"] = conf }
+            return ["Desktop": ["Content": ["Choices": [ch]]]]
+        }
+        let aer = desk("com.apple.wallpaper.choice.aerials", plist(["assetID": ours]))
+        let img = desk("com.apple.wallpaper.choice.image", nil)
+        let store: [String: Any] = [
+            "SystemDefault": aer,
+            "Displays": ["DELL-0001": aer, "MAC-0001": img],
+            "Spaces": ["S1": ["Displays": ["mac-0001": aer]], "S2": ["Displays": ["DELL-0001": img]], "S3": ["Default": img]],
+        ]
+        check(DesktopChoiceReader.classify(root: store, display: "MAC-0001", space: "S1", ourIDs: [ours])?.isOurs == true, "space entry, any case")
+        check(DesktopChoiceReader.classify(root: store, display: "DELL-0001", space: "S2", ourIDs: [ours])?.isAerial == false, "space still wins over display aerial")
+        check(DesktopChoiceReader.classify(root: store, display: "DELL-0001", space: "S3", ourIDs: [ours])?.isAerial == false, "space default")
+        check(DesktopChoiceReader.classify(root: store, display: "DELL-0001", space: "gone", ourIDs: [ours])?.isOurs == true, "unknown space falls back to display")
+        check(DesktopChoiceReader.classify(root: store, display: "OTHER", space: nil, ourIDs: [ours])?.isOurs == true, "falls back to system default")
+        let mon: [[String: Any]] = [["Display Identifier": "Main", "Current Space": ["uuid": "S1"]],
+                                    ["Display Identifier": "dell-0001", "Current Space": ["uuid": "S2"]],
+                                    ["Display Identifier": "OLD-0001"]]
+        let cur = DesktopChoiceReader.currentSpaces(monitors: mon, mainDisplay: "mac-0001")
+        check(cur == ["MAC-0001": "S1", "DELL-0001": "S2"], "current spaces, got \(cur)")
         print(failed == 0 ? "all passed" : "\(failed) failed")
         exit(failed == 0 ? 0 : 1)
     }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Live Wallpaper: library grid, import, per-display assignment, fit, pause rules, playlist.
 import SwiftUI
@@ -13,6 +13,7 @@ struct WallpaperPage: View {
     @State private var lockBusy = false
     @State private var lockMessage: String?
     @State private var desktopChoice: DesktopChoice?
+    @State private var stillScreens: [String] = []
     @State private var selected: String?
     @State private var linkText = ""
     @State private var importing = false
@@ -245,7 +246,10 @@ struct WallpaperPage: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refreshDesktopChoice() }
     }
 
-    private func refreshDesktopChoice() { desktopChoice = SnapshotMode.active ? nil : engine.desktopChoice() }
+    private func refreshDesktopChoice() {
+        desktopChoice = SnapshotMode.active ? nil : engine.desktopChoice()
+        stillScreens = SnapshotMode.active ? [] : LockScreenInstaller.screensNotPlaying()
+    }
 
     private var followsLive: Bool {
         guard let c = desktopChoice, c.isAerial, c.isOurs else { return false }
@@ -254,6 +258,13 @@ struct WallpaperPage: View {
 
     @ViewBuilder private var lockStatusLine: some View {
         if let c = desktopChoice {
+            if (followsLive || (c.isAerial && c.isOurs)) && !stillScreens.isEmpty && stillScreens.count < NSScreen.screens.count {
+                let names = ListFormatter.localizedString(byJoining: stillScreens)
+                HStack(alignment: .firstTextBaseline) {
+                    note("symbol", "\(names) \(stillScreens.count == 1 ? "shows" : "show") a still on the lock screen. To play the video there too, select \(stillScreens.count == 1 ? "that display" : "each display") in Wallpaper settings, choose Halolume Live, and turn on Show on All Spaces.")
+                    Button("Open Wallpaper Settings") { NSWorkspace.shared.open(LockScreenInstaller.wallpaperSettingsURL) }.controlSize(.small)
+                }
+            }
             if followsLive {
                 note("info", "Desktop choice is the Halolume group: the lock screen plays the current wallpaper and updates when it changes.")
             } else if c.isAerial && c.isOurs {

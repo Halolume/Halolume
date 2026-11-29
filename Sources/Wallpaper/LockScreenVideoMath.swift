@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Pure helpers for lock-screen video: reading which Desktop choice macOS uses, and turning frame luminance into backlight level.
 // Foundation only, so Tools/lockscreen_video_tests.swift can compile this file on its own.
@@ -49,6 +49,39 @@ enum DesktopChoiceReader {
     }
 
     static func isAerialProvider(_ p: String?) -> Bool { (p ?? "").lowercased().contains("aerial") }
+
+    /// The Desktop choice one display shows in a given Space, which is what its lock screen shows:
+    /// that Space's entry for the display, then the Space's default, then the display's own entry, then the all-Spaces default.
+    static func classify(root: Dict, display: String, space: String?, ourIDs: Set<String>) -> DesktopChoice? {
+        var nodes: [Dict?] = []
+        if let space, let s = lookup(root["Spaces"] as? Dict, space) as? Dict {
+            nodes.append(lookup(s["Displays"] as? Dict, display) as? Dict)
+            nodes.append(s["Default"] as? Dict)
+        }
+        nodes.append(lookup(root["Displays"] as? Dict, display) as? Dict)
+        for case let node? in nodes {
+            if let choice = (((node["Desktop"] as? Dict)?["Content"] as? Dict)?["Choices"] as? [Dict])?.first {
+                return classify(choice: choice, ourIDs: ourIDs)
+            }
+        }
+        return classify(root: root, ourIDs: ourIDs)
+    }
+
+    /// Current Space per display, from com.apple.spaces SpacesDisplayConfiguration › Management Data › Monitors.
+    /// Keys are upper-case display UUIDs; the monitor named "Main" is `mainDisplay`.
+    static func currentSpaces(monitors: [Dict], mainDisplay: String) -> [String: String] {
+        var out: [String: String] = [:]
+        for m in monitors {
+            guard let id = m["Display Identifier"] as? String,
+                  let space = (m["Current Space"] as? Dict)?["uuid"] as? String, !space.isEmpty else { continue }
+            out[(id == "Main" ? mainDisplay : id).uppercased()] = space
+        }
+        return out
+    }
+
+    private static func lookup(_ d: Dict?, _ key: String) -> Any? {
+        d?.first { $0.key.caseInsensitiveCompare(key) == .orderedSame }?.value
+    }
 
     /// Every string inside a value; a Data value is tried as a nested property list (Configuration usually is one).
     private static func collect(_ v: Any?, into out: inout [String], depth: Int = 0) {

@@ -11,7 +11,7 @@ As permitted by section 7(b) of the GNU General Public License version 3, the fo
 
 > If you convey or distribute Halolume, or a work based on it, in source or binary form, modified or not, you must keep this attribution notice intact and visible:
 >
-> **Halolume (formerly HapticGlow) by Vijay A (https://github.com/VA24d/HapticGlow)**
+> **Halolume (formerly HapticGlow) by Vijay A (https://github.com/Halolume/Halolume)**
 >
 > Copies and forks of Halolume must keep this NOTICE.md and the notice in it. A work based on Halolume must preserve the notice in its own legal notices (a NOTICE file shipped with the source and any binary release) and in the "About" window or equivalent Appropriate Legal Notices screen of the application, if it has one.
 >

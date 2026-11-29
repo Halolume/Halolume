@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
+# Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 # Original pixel-art loop: outdoor basketball court at dusk. No logos, teams or real people.
 # Usage: python3 court.py <out.gif>
 import math, random, sys

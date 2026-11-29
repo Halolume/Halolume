@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Halolume - haptic voice mixer + realtime-ish scheduler for the Force Touch trackpad.
 // Voice shapes ported from nospeaker (MIT, os6 / Cody Collier): thump f(t)=f_end+(f_start-f_end)exp(-t/0.02),

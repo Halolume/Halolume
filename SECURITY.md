@@ -13,7 +13,7 @@ Only the latest release gets security fixes. Halolume targets macOS 26 and later
 
 Report it privately. Do not open a public issue.
 
-1. Go to the [Security tab](https://github.com/VA24d/HapticGlow/security) of the repository.
+1. Go to the [Security tab](https://github.com/Halolume/Halolume/security) of the repository.
 2. Choose **Report a vulnerability** (GitHub Security Advisories).
 3. Describe what you found, the macOS version, the Halolume version, and steps to reproduce it.
 
