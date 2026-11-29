@@ -68,7 +68,8 @@ enum LockScreenInstaller {
     /// The Desktop choice (which the lock screen shows) as System Settings stored it; nil when unreadable.
     static func currentDesktopChoice() -> DesktopChoice? {
         guard let d = try? Data(contentsOf: indexURL) else { return nil }
-        return DesktopChoiceReader.classify(indexData: d, ourIDs: Set(installedAssetIDs()))
+        let group = [LockScreenCatalog.categoryID, LockScreenCatalog.subcategoryID, LockScreenCatalog.liveAssetID]
+        return DesktopChoiceReader.classify(indexData: d, ourIDs: Set(installedAssetIDs() + group))
     }
 
     static let wallpaperSettingsURL = URL(string: "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension")!
@@ -143,6 +144,70 @@ enum LockScreenInstaller {
         return String(format: afterInstall, item.title)
     }
 
+    // MARK: Lock screen follows the live wallpaper
+
+    /// Puts `item` into the "Halolume Live" entry, the only Halolume entry kept while the Desktop choice is the
+    /// Halolume group (or the live entry), so the lock screen plays whatever the desktop shows. User catalog only:
+    /// the system catalog needs an administrator prompt, which a change nobody clicked must not raise.
+    /// Returns false when nothing needed doing.
+    static func installLive(item: WallpaperInfo, mediaURL: URL, fit: WallpaperFit, screen: NSScreen?) async throws -> Bool {
+        guard userCatalogPresent else { return false }
+        let attrs = try? FileManager.default.attributesOfItem(atPath: mediaURL.path)
+        let stamp = "\(item.id)|\(fit.rawValue)|\((attrs?[.size] as? NSNumber)?.intValue ?? 0)|\(Int((attrs?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0))"
+        let id = LockScreenCatalog.liveAssetID
+        let current = try? Data(contentsOf: userManifest)
+        if loadState().live == stamp, LockScreenCatalog.installedIDs(in: current) == [id] { return false }
+        guard let userData = current else { throw LockScreenError.failed("The Aerial catalog could not be read, so nothing was changed.") }
+        do { try LockScreenCatalog.checkUserSchema(userData) } catch { throw LockScreenError.failed(error.localizedDescription) }
+
+        let stage = try makeStage()
+        defer { try? FileManager.default.removeItem(at: stage) }
+        Log.write("[wallpaper] lock screen follows: exporting \(item.title) into the live entry \(id.prefix(8))")
+        let files: (mov: URL, preview: URL)
+        do { files = try await LockScreenExporter.export(item: item, mediaURL: mediaURL, fit: fit, size: LockScreenExporter.targetSize(screen: screen), id: id, into: stage) }
+        catch { throw LockScreenError.failed(error.localizedDescription) }
+        try Task.checkCancellation()
+
+        // Re-read: the catalog may have changed while the export ran.
+        guard let latest = try? Data(contentsOf: userManifest) else { throw LockScreenError.failed("The Aerial catalog could not be read, so nothing was changed.") }
+        let fm = FileManager.default
+        let video = userVideos.appendingPathComponent("\(id).mov")
+        let preview = userSnapshots.appendingPathComponent("\(id).heic"), thumb = userThumbs.appendingPathComponent("\(id).png")
+        let links = LockScreenCatalog.Links(video: video.absoluteURL.absoluteString, preview: preview.absoluteURL.absoluteString)
+        let others: [String], newManifest: Data
+        do {
+            let base = try LockScreenCatalog.removingOurs(from: latest)
+            others = base.removedIDs.filter { $0 != id }
+            newManifest = try LockScreenCatalog.adding(.init(id: id, title: "Halolume Live"), to: base.data, links: links)
+        } catch { throw LockScreenError.failed(error.localizedDescription) }
+        try backUpOriginal(latest, next: userManifest)
+        do {
+            try fm.createDirectory(at: userVideos, withIntermediateDirectories: true)
+            try fm.createDirectory(at: userSnapshots, withIntermediateDirectories: true)
+            try fm.createDirectory(at: userThumbs, withIntermediateDirectories: true)
+            try replace(video, with: files.mov)
+            try replace(preview, with: files.preview)
+            if let src = CGImageSourceCreateWithURL(files.preview as CFURL, nil), let img = CGImageSourceCreateImageAtIndex(src, 0, nil),
+               let small = WallpaperLibrary.downsample(img, maxPixel: 480) {
+                WallpaperLibrary.writePNG(small, to: thumb)
+            }
+            try newManifest.write(to: userManifest, options: .atomic)
+        } catch {
+            Log.write("[wallpaper] lock screen follows: write failed: \(error.localizedDescription)")
+            throw LockScreenError.failed("Could not write the Aerial catalog: \(error.localizedDescription)")
+        }
+        // Other Halolume clips would be shuffled in by the group choice; drop them and their files.
+        for o in others where UUID(uuidString: o) != nil {
+            try? fm.removeItem(at: userVideos.appendingPathComponent("\(o).mov"))
+            try? fm.removeItem(at: userSnapshots.appendingPathComponent("\(o).heic"))
+            try? fm.removeItem(at: userThumbs.appendingPathComponent("\(o).png"))
+        }
+        saveState(State(items: [.init(id: id, title: "Halolume Live")], live: stamp))
+        Log.write("[wallpaper] lock screen follows: live entry now shows \(item.title)\(others.isEmpty ? "" : ", removed \(others.count) other Halolume entr\(others.count == 1 ? "y" : "ies")")")
+        restartAgents()
+        return true
+    }
+
     /// Removes only Halolume entries (and their files) and leaves every other entry as it was.
     static func removeAll() async throws -> String {
         let user = userCatalogPresent
@@ -201,7 +266,13 @@ enum LockScreenInstaller {
 
     // MARK: Entries macOS drops, and the still option
 
-    private struct State: Codable { var items: [Item] = []; struct Item: Codable { var id: String; var title: String } }
+    /// `live` identifies what the "Halolume Live" entry shows (item, fit, media size and date), so an unchanged
+    /// wallpaper is not exported again.
+    private struct State: Codable {
+        var items: [Item] = []
+        var live: String?
+        struct Item: Codable { var id: String; var title: String }
+    }
     private static func loadState() -> State { (try? JSONDecoder().decode(State.self, from: Data(contentsOf: stateURL))) ?? State() }
     private static func saveState(_ s: State) {
         try? FileManager.default.createDirectory(at: workRoot, withIntermediateDirectories: true)

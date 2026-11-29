@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/VA24d/HapticGlow
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
-// Pure wallpaper maths: fit modes, integer scaling, animation timing, pause gating, desktop-picture classification.
+// Pure wallpaper maths: fit modes, pixel-art scaling, animation timing, pause gating, desktop-picture classification.
 import Foundation
 import CoreGraphics
 import QuartzCore
@@ -21,12 +21,13 @@ enum WallpaperFit: String, Codable, CaseIterable, Sendable, Identifiable {
 }
 
 enum WallpaperLayout {
-    /// Largest whole number of image pixels per screen pixel that still fits. Returns 0 when the image is
-    /// larger than the screen in either direction, so callers can fall back to a plain fit.
-    static func integerScale(content: CGSize, screenPixels: CGSize) -> Int {
-        guard content.width > 0, content.height > 0 else { return 0 }
-        let s = min(screenPixels.width / content.width, screenPixels.height / content.height)
-        return s >= 1 ? Int(s.rounded(.down)) : 0
+    /// Screen pixels per image pixel for the pixel-art fit: the smallest scale that covers the screen, rounded up
+    /// to the next whole number when that crops at most 1% more.
+    static func pixelArtScale(content: CGSize, screenPixels: CGSize) -> CGFloat {
+        guard content.width > 0, content.height > 0 else { return 1 }
+        let s = max(screenPixels.width / content.width, screenPixels.height / content.height)
+        let whole = s.rounded(.up)
+        return (whole - s) / s <= 0.01 ? whole : s
     }
 
     /// Frame of the content inside a view of `bounds` points. `content` is in pixels, `backing` is the
@@ -51,10 +52,10 @@ enum WallpaperLayout {
         case .center:
             return centred(CGSize(width: content.width / b, height: content.height / b))
         case .pixelArt:
+            // Covers the screen like Fill (callers sample nearest-neighbour). A whole-number scale is used when one
+            // is within 1% above the fill scale, so 640x360 on 3840x2160 stays exactly 6x; otherwise the fill scale.
             let px = CGSize(width: bounds.width * b, height: bounds.height * b)
-            let n = integerScale(content: content, screenPixels: px)
-            if n == 0 { return rect(fit: .fit, content: content, bounds: bounds, backing: b) }
-            let k = CGFloat(n) / b
+            let k = pixelArtScale(content: content, screenPixels: px) / b
             return centred(CGSize(width: content.width * k, height: content.height * k))
         }
     }

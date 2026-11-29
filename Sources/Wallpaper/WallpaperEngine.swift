@@ -202,7 +202,15 @@ final class WallpaperEngine {
     private func syncStill(screen: NSScreen, key: String, item: WallpaperInfo, fit: WallpaperFit) {
         guard config.syncLockScreen else { return }
         lastSyncedFrame[key] = screen.frame
-        if lockVideoOwnsDesktop(item.id) { return }
+        if DesktopPictureSync.desktopIsAerial() {
+            // The Desktop choice is the Halolume group (or the live entry): the lock screen plays the live wallpaper.
+            if let c = desktopChoice(), c.isOurs, LockScreenCatalog.followsLive(choiceID: c.assetID),
+               DisplayKey.of(screen) == NSScreen.screens.first.flatMap({ DisplayKey.of($0) }) {
+                followLockVideo(item: item, screen: screen, fit: fit)
+            }
+            return
+        }
+        if LockScreenInstaller.isInstalled(itemID: item.id) { return }
         DesktopPictureSync.backUpIfNeeded(screen: screen, key: key, libraryRoot: library.root)
         let stillURL = library.stillURL(item.id)
         let dir = library.folder(item.id)
@@ -303,6 +311,26 @@ final class WallpaperEngine {
 
     static func sessionIsLocked() -> Bool {
         ((CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool) ?? false
+    }
+
+    private var followTask: Task<Void, Never>?
+
+    /// Re-exports the "Halolume Live" lock-screen entry for `item`, a few seconds after the last change so quick
+    /// browsing through wallpapers does not export each one.
+    private func followLockVideo(item: WallpaperInfo, screen: NSScreen, fit: WallpaperFit) {
+        let media = library.mediaURL(item)
+        followTask?.cancel()
+        followTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled, let self, self.isActive, self.config.syncLockScreen else { return }
+            do {
+                if try await LockScreenInstaller.installLive(item: item, mediaURL: media, fit: fit, screen: screen) { self.lastError = nil }
+            } catch is CancellationError {
+            } catch {
+                self.lastError = "Could not update the lock screen video: \(error.localizedDescription)"
+                Log.write("[wallpaper] lock screen follows failed: \(error.localizedDescription)")
+            }
+        }
     }
 
     /// A lock-screen clip of this item is installed, or the Desktop choice is an Aerial: never put a still over it.

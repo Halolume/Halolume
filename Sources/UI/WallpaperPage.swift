@@ -189,7 +189,7 @@ struct WallpaperPage: View {
                 .labelsHidden().pickerStyle(.menu).controlSize(.small).fixedSize()
             }
             if (model.wallpaper.fitOverrides[item.id] ?? item.defaultFit) == .pixelArt {
-                Text("Pixel art scales by whole numbers with sharp edges and fills the borders with the image's edge colour.")
+                Text("Pixel art fills the screen with sharp, unblurred pixels, using a whole-number scale when the screen allows it.")
                     .font(Theme.Font.caption).foregroundStyle(Theme.textTertiary)
             }
             lockScreenRow(item)
@@ -237,7 +237,9 @@ struct WallpaperPage: View {
 
     @ViewBuilder private var lockStatusLine: some View {
         if let c = desktopChoice {
-            if c.isAerial && c.isOurs {
+            if c.isAerial && c.isOurs && LockScreenCatalog.followsLive(choiceID: c.assetID) {
+                note("info", "Desktop choice is the Halolume group: the lock screen plays the current wallpaper and updates when it changes.")
+            } else if c.isAerial && c.isOurs {
                 note("info", "Desktop choice is a Halolume clip: it plays on the lock screen.")
             } else if c.isAerial {
                 note("info", "Desktop choice is an Apple Aerial. Halolume will not replace it with a still.")

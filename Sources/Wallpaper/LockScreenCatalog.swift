@@ -33,6 +33,16 @@ enum LockScreenCatalog {
         }
     }
 
+    /// Fixed id of the "Halolume Live" entry, which is re-exported whenever the live wallpaper changes.
+    static let liveAssetID = assetID(for: "halolume.live")
+
+    /// Ids that, picked as the Desktop choice, ask for the lock screen to follow the live wallpaper:
+    /// the Halolume group in Wallpaper settings, or the live entry itself.
+    static func followsLive(choiceID: String?) -> Bool {
+        guard let c = choiceID?.lowercased() else { return false }
+        return [categoryID, subcategoryID, liveAssetID].contains { $0.lowercased() == c }
+    }
+
     /// Stable, name-based UUID (version 5 layout) so one library item always maps to one lock-screen entry.
     static func assetID(for itemID: String) -> String {
         var b = Array(SHA256.hash(data: Data(("HapticGlow.lockscreen:" + itemID).utf8)).prefix(16))

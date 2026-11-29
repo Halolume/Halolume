@@ -1,5 +1,5 @@
 // Run (see build.sh for the VFS overlay flags needed on Command Line Tools):
-//   swiftc -parse-as-library Sources/Wallpaper/LockScreenVideoMath.swift Tools/lockscreen_video_tests.swift -o build/lsv && build/lsv
+//   swiftc -parse-as-library Sources/Wallpaper/LockScreenVideoMath.swift Sources/Wallpaper/LockScreenCatalog.swift Sources/Wallpaper/WallpaperMath.swift Tools/lockscreen_video_tests.swift -o build/lsv && build/lsv
 import Foundation
 
 @main struct LockScreenVideoTests {
@@ -37,6 +37,21 @@ import Foundation
         let c = DesktopChoiceReader.classify(indexData: index("com.apple.wallpaper.choice.image", nil), ourIDs: [ours])
         check(c?.isAerial == false && c?.isOurs == false, "image")
         check(DesktopChoiceReader.classify(indexData: Data([1, 2, 3]), ourIDs: []) == nil, "garbage")
+
+        // Lock screen follows the live wallpaper when the Halolume group (or the live entry) is the Desktop choice.
+        let group = [LockScreenCatalog.categoryID, LockScreenCatalog.subcategoryID, LockScreenCatalog.liveAssetID]
+        let g = DesktopChoiceReader.classify(indexData: index("com.apple.wallpaper.choice.aerials", plist(["assetID": LockScreenCatalog.subcategoryID.lowercased()])), ourIDs: Set([ours] + group))
+        check(g?.isOurs == true && LockScreenCatalog.followsLive(choiceID: g?.assetID), "group choice follows live")
+        check(LockScreenCatalog.followsLive(choiceID: LockScreenCatalog.liveAssetID.lowercased()), "live entry follows")
+        check(!LockScreenCatalog.followsLive(choiceID: ours) && !LockScreenCatalog.followsLive(choiceID: nil), "single clip does not follow")
+        check(LockScreenCatalog.liveAssetID == LockScreenCatalog.assetID(for: "halolume.live"), "live id stable")
+
+        // Pixel-art fit covers the screen; whole-number scale only when it crops at most 1% more.
+        check(WallpaperLayout.pixelArtScale(content: CGSize(width: 640, height: 360), screenPixels: CGSize(width: 3840, height: 2160)) == 6, "640x360 on 4K is 6x")
+        let k = WallpaperLayout.pixelArtScale(content: CGSize(width: 640, height: 360), screenPixels: CGSize(width: 3600, height: 2338))
+        check(abs(k - 2338.0 / 360) < 1e-9, "MacBook screen uses fill scale, got \(k)")
+        let r = WallpaperLayout.rect(fit: .pixelArt, content: CGSize(width: 640, height: 360), bounds: CGSize(width: 1800, height: 1169), backing: 2)
+        check(r.minX <= 0 && r.minY <= 0 && r.maxX >= 1800 && r.maxY >= 1169, "pixel art covers screen, got \(r)")
         print(failed == 0 ? "all passed" : "\(failed) failed")
         exit(failed == 0 ? 0 : 1)
     }
