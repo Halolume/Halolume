@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Logitech keyboard backlight (MX Keys family) over HID++ 2.0, feature BACKLIGHT2 (0x1982).
 //
 // Transport: the keyboard's vendor collection (usage page 0xFF43, usage 0x0202) takes 20-byte
 // "long" reports with id 0x11: [0x11, deviceIndex, featureIndex, function<<4 | swId, params...].
 // Over Bluetooth LE the device index is 0xFF. Opening the device needs Input Monitoring, which
-// HapticGlow already has for key sounds.
+// Halolume already has for key sounds.
 //
 // BACKLIGHT2 layout (as documented by the open-source Solaar project):
 //   fn 0 getBacklightConfig -> enabled, options, supported, effects(u16), level, dho(u16), dhi(u16), dpow(u16)
@@ -558,7 +558,7 @@ final class LogitechBacklight: @unchecked Sendable {
         return arr.count == 12 ? arr : nil
     }
 
-    /// True when a manual config carries durations HapticGlow itself writes (equal dho/dhi from the probe list).
+    /// True when a manual config carries durations Halolume itself writes (equal dho/dhi from the probe list).
     private static func looksLikeOwnEngaged(_ cfg: [UInt8]) -> Bool {
         guard cfg.count >= 12 else { return false }
         let dho = u16LE(cfg, 6), dhi = u16LE(cfg, 8), dpow = u16LE(cfg, 10)
@@ -567,7 +567,7 @@ final class LogitechBacklight: @unchecked Sendable {
 
     private static func dirtyKey(_ h: HIDPPDevice) -> String { "\(h.storageKey).engaged" }
 
-    /// Persists "HapticGlow has put this keyboard in manual mode" so a crashed run can be told from a clean one.
+    /// Persists "Halolume has put this keyboard in manual mode" so a crashed run can be told from a clean one.
     private static func persistEngaged(_ h: HIDPPDevice, _ on: Bool) {
         UserDefaults.standard.set(on, forKey: dirtyKey(h))
     }
@@ -1428,9 +1428,9 @@ final class LogitechBacklight: @unchecked Sendable {
 
     static func hex(_ a: [UInt8]) -> String { a.map { String(format: "%02x", $0) }.joined(separator: " ") }
 
-    /// `HapticGlow --logi-probe [--test]`: discovery report, optional level sweep, write-rate check,
+    /// `Halolume --logi-probe [--test]`: discovery report, optional level sweep, write-rate check,
     /// 25 s hold test (verifies light stays in manual mode and at level), then restore + readback.
-    /// Output: ~/Library/Logs/HapticGlow/logi-probe.txt (the app is started through `open`).
+    /// Output: ~/Library/Logs/Halolume/logi-probe.txt (the app is started through `open`).
     static func probe(test: Bool) -> Int32 {
         var out = ""
         func say(_ s: String) { out += s + "\n" }
@@ -1537,7 +1537,7 @@ final class LogitechBacklight: @unchecked Sendable {
                 }
             }
         }
-        let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/HapticGlow")
+        let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Halolume")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         try? out.write(to: dir.appendingPathComponent("logi-probe.txt"), atomically: true, encoding: .utf8)
         print(out, terminator: "")

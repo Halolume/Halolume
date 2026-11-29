@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
-// HapticGlow — shared contract between engines and UI.
+// Halolume — shared contract between engines and UI.
 //
 // Stable interface between the engines and the UI. Implementations may add private helpers and
 // extra (defaulted) fields, but should not rename or remove anything here.
@@ -563,11 +563,11 @@ enum Log {
     private static let fileLock = UnfairLock()
     static let fileURL: URL = {
         let dir = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Logs/HapticGlow", isDirectory: true)
+            .appendingPathComponent("Logs/Halolume", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("hapticglow.log")
     }()
-    /// Not for realtime threads. Writes to unified log + ~/Library/Logs/HapticGlow/hapticglow.log
+    /// Not for realtime threads. Writes to unified log + ~/Library/Logs/Halolume/hapticglow.log
     static func write(_ msg: String) {
         logger.log("\(msg, privacy: .public)")
         let line = "[\(String(format: "%.3f", hostNow()))] \(msg)\n"

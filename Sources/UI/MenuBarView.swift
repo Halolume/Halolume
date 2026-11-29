@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Menu bar panel (MenuBarExtra .window style): compact Control Center-style modules.
 import SwiftUI
@@ -34,7 +34,7 @@ struct MenuBarView: View {
                 .foregroundStyle(Theme.glow)
                 .frame(width: 22, height: 22)
                 .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            Text("HapticGlow").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.textPrimary)
+            Text("Halolume").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.textPrimary)
             Spacer(minLength: 8)
             Toggle("Running", isOn: Binding(get: { model.isRunning }, set: { _ in model.toggleRunning() }))
                 .toggleStyle(.switch).controlSize(.small).labelsHidden()
@@ -151,7 +151,7 @@ struct MenuBarView: View {
     private var footer: some View {
         VStack(spacing: 0) {
             Rectangle().fill(Theme.hairline).frame(height: 0.5).padding(.bottom, 4)
-            FooterButton(title: "Open HapticGlow…", shortcut: nil) {
+            FooterButton(title: "Open Halolume…", shortcut: nil) {
                 NSApp.activate()
                 openWindow(id: "main")
             }

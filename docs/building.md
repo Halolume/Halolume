@@ -1,6 +1,6 @@
 # Building
 
-HapticGlow builds with the Command Line Tools alone. There is no Xcode project and no SwiftPM manifest; `build.sh` calls `swiftc` on every file under `Sources/`.
+Halolume builds with the Command Line Tools alone. There is no Xcode project and no SwiftPM manifest; `build.sh` calls `swiftc` on every file under `Sources/`.
 
 ## Requirements
 
@@ -11,16 +11,16 @@ HapticGlow builds with the Command Line Tools alone. There is no Xcode project a
 
 ```sh
 ./build.sh typecheck   # type-check all sources, no binary (fast, use while editing)
-./build.sh debug       # unoptimised build with symbols -> build/HapticGlow.app
-./build.sh release     # optimised whole-module build -> build/HapticGlow.app (default)
-./build.sh install     # release build, then copy to /Applications/HapticGlow.app
+./build.sh debug       # unoptimised build with symbols -> build/Halolume.app
+./build.sh release     # optimised whole-module build -> build/Halolume.app (default)
+./build.sh install     # release build, then copy to /Applications/Halolume.app
 ```
 
 What a build does:
 
 1. Under the Command Line Tools only, writes a VFS overlay to `build/overlay.yaml` (see below). With full Xcode this file is not written.
 2. Compiles `Sources/**/*.swift` for `arm64-apple-macos26.0` in Swift 5 language mode.
-3. Assembles `build/HapticGlow.app` from `Resources/Info.plist`, `Resources/AppIcon.icns`, `LICENSE.md`, `NOTICE.md` and the `Sounds/` folder.
+3. Assembles `build/Halolume.app` from `Resources/Info.plist`, `Resources/AppIcon.icns`, `LICENSE.md`, `NOTICE.md` and the `Sounds/` folder.
 4. Signs the bundle (see below).
 
 `install` also quits a running copy first so the bundle can be replaced. Pass `HAPTICGLOW_INSTALL_DIR` to install somewhere other than `/Applications`.
@@ -47,7 +47,7 @@ The app can render its pages to PNG files without a window on screen. This is ho
 HAPTICGLOW_SNAPSHOT_DIR=docs/images \
 HAPTICGLOW_SNAPSHOT_APPEARANCE=dark \
 HAPTICGLOW_SNAPSHOT_TAG=dark \
-build/HapticGlow.app/Contents/MacOS/HapticGlow --silent
+build/Halolume.app/Contents/MacOS/Halolume --silent
 ```
 
 `--silent` keeps every sound off. Use `HAPTICGLOW_SNAPSHOT_APPEARANCE=light` for the light theme.

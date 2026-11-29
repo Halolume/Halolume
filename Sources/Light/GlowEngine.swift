@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
-// HapticGlow — keyboard glow renderer (240 Hz music / 60 Hz ambient) with every GlowMode.
+// Halolume — keyboard glow renderer (240 Hz music / 60 Hz ambient) with every GlowMode.
 //
 // All shapes are computed in PERCEIVED brightness (0...1, roughly lightness) and mapped to the
 // hardware drive level with one power curve (`GlowEngine.drivePower`), so fades look even to the eye
@@ -223,6 +223,9 @@ final class GlowEngine: @unchecked Sendable {
     private let modeBox = Locked<GlowMode>(.off)
     private let keys = Locked(KeyState())
     private let flashReq = Locked<Int>(0)
+    /// Perceived level pushed by the wallpaper's "Backlight follows video". While set, the normal modes yield to it.
+    private let videoBox = Locked<Float?>(nil)
+    private var startedForVideo = false      // guarded by `ctl` semantics: only touched from setVideoLevel
     private let queue = DispatchQueue(label: "hapticglow.glow", qos: .userInteractive)
     private var timer: DispatchSourceTimer?
     private let slowFlag = Locked<Bool>(false)   // true while the timer runs at the idle rate
@@ -233,7 +236,9 @@ final class GlowEngine: @unchecked Sendable {
     private var heartSampling = false
     private var onsetDemand = true
     private static let onsetModes: Set<GlowMode> = [.beatPulse, .beatStrobe, .metronome]
-    private static let idleHz = 30
+    /// Idle rate while nothing changes; input wakes the timer at once (wakeIfSlow), so this only bounds the
+    /// first-frame delay. Lower on battery saver.
+    private static var idleHz: Int { PowerState.shared.saver ? 8 : 20 }
     /// Back to active rate immediately (input arrived while idle). Any thread.
     private func wakeIfSlow() {
         guard slowFlag.get() else { return }
@@ -277,6 +282,20 @@ final class GlowEngine: @unchecked Sendable {
     var activeMode: GlowMode { modeBox.get() }
 
     func update(_ c: GlowConfig) { cfg.set(c); wakeIfSlow() }
+
+    /// Backlight-follows-video override (perceived level 0...1, capped by the glow ceiling), or nil to give the
+    /// backlight back to the normal modes. Starts the loop if the glow is off, and stops it again on nil.
+    /// `stopIfIdle: false` leaves that to the quit path.
+    func setVideoLevel(_ level: Float?, stopIfIdle: Bool = true) {
+        videoBox.set(level.map { GlowShape.clamp01($0) })
+        if level != nil {
+            if status != .running { start(); if status == .running { startedForVideo = true } }
+            wakeIfSlow()
+        } else if startedForVideo && stopIfIdle {
+            startedForVideo = false
+            if !cfg.get().enabled { stop() }
+        }
+    }
 
     func flash(times: Int) { flashReq.update { $0 += max(0, min(times, 12)) }; wakeIfSlow() }
 
@@ -396,8 +415,9 @@ final class GlowEngine: @unchecked Sendable {
         // The Logitech renderer starts each frame from the main renderer's heart and ambient phases (pre-step),
         // so both keyboards breathe and beat together.
         let sharedPhases = (r.music.heartPhase, r.music.heartBpm, r.music.ambT, r.idle.heartPhase, r.idle.heartBpm, r.idle.ambT)
+        let video = videoBox.get()
         let out = r.step(now: now, cfg: c, f: f, live: live, onsets: onsets, delay: delay, ks: ks,
-                         newFlashes: flashes, driver: d, heartBpm: heartBpm)
+                         newFlashes: flashes, driver: d, heartBpm: heartBpm, video: video)
         levelBox.set(out ?? d.savedBrightness)
 
         // Logitech keyboard: render ahead by the measured Bluetooth round trip, send the newest level.
@@ -410,7 +430,7 @@ final class GlowEngine: @unchecked Sendable {
             rLogi.music.heartPhase = sharedPhases.0; rLogi.music.heartBpm = sharedPhases.1; rLogi.music.ambT = sharedPhases.2
             rLogi.idle.heartPhase = sharedPhases.3; rLogi.idle.heartBpm = sharedPhases.4; rLogi.idle.ambT = sharedPhases.5
             _ = rLogi.step(now: now, cfg: c, f: fL, live: live, onsets: onsets, delay: dL, ks: ks,
-                           newFlashes: flashes, driver: logiOut, heartBpm: heartBpm)
+                           newFlashes: flashes, driver: logiOut, heartBpm: heartBpm, video: video)
             if logiOut.released { if logiOn { lb.release(); logiOn = false } }
             else if logiOut.wrote { lb.push(GlowEngine.toPerceived(logiOut.light)); logiOn = true; logiEverOn = true; logiOut.wrote = false }
         } else if logiOn {
@@ -672,6 +692,7 @@ final class GlowEngine: @unchecked Sendable {
         var mixIdle: Float = 0           // 0 = music slot, 1 = idle slot
         var flashLeft = 0, nextFlash: Double = 0, flashUntil: Double = 0
         var smooth: Float = 0            // final perceived output after fall smoothing
+        var followingVideo = false
         var entryPending = true          // next rendered frame starts from the user's own level
         var entryBase: Float = 0, entry: Float = 1
         var wantedHz = 240               // render rate for the mode on screen
@@ -683,7 +704,7 @@ final class GlowEngine: @unchecked Sendable {
         /// `onsets`: raw capture-time onsets since the last frame; they are scheduled at time + delay.
         /// Returns the drive level written, or nil when the backlight is left to the user.
         mutating func step(now: Double, cfg c: GlowConfig, f: AudioFeatures, live: Bool, onsets: [GlowOnset],
-                           delay: Double, ks: KeyState, newFlashes: Int, driver: GlowOutput, heartBpm: Double = 0) -> Float? {
+                           delay: Double, ks: KeyState, newFlashes: Int, driver: GlowOutput, heartBpm: Double = 0, video: Float? = nil) -> Float? {
             let dt = lastNow == 0 ? 1.0 / 120 : min(max(now - lastNow, 0.0005), 0.05)
             lastNow = now
             if lastAudio == 0 { lastAudio = now }
@@ -708,7 +729,9 @@ final class GlowEngine: @unchecked Sendable {
 
             // settled on a slot whose mode is .off: leave the backlight to the user
             let slotOff = (mixIdle <= 0 && c.mode == .off) || (mixIdle >= 1 && c.idleMode == .off)
-            let wantOff = !c.enabled || slotOff
+            let wantOff = (!c.enabled || slotOff) && video == nil
+            if video == nil && followingVideo { followingVideo = false; entryPending = true }   // glide back to the modes
+            if video != nil { followingVideo = true }
             if wantOff && !flashActive {
                 if owned {
                     // ease to the user's own level first so handing the backlight back does not pop
@@ -774,6 +797,7 @@ final class GlowEngine: @unchecked Sendable {
                 p = pm + (pi - pm) * GlowShape.ssf(mixIdle)
             }
 
+            if let v = video { p = min(v, pHi) }   // wallpaper-driven level replaces the modes
             wantedHz = GlowEngine.renderHz(c, mixIdle: mixIdle, flash: flashActive)
             if entry < 1 {
                 entry = min(1, entry + Float(dt / 1.0))

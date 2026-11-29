@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in HapticGlow does not work as expected.
+description: Something in Halolume does not work as expected.
 labels: [bug]
 body:
   - type: textarea
@@ -19,7 +19,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: HapticGlow version
+      label: Halolume version
       placeholder: "2.0"
     validations:
       required: true
@@ -42,5 +42,5 @@ body:
     id: logs
     attributes:
       label: Log excerpt
-      description: The last lines of ~/Library/Logs/HapticGlow/hapticglow.log, if relevant.
+      description: The last lines of ~/Library/Logs/Halolume/hapticglow.log, if relevant.
       render: text

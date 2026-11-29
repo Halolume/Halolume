@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Core Audio Process Tap capture of the system output mix (no BlackHole, no mic).
 // Ported from MagicKey (MIT, XiaoSong1223) AudioTap.swift / AudioActivity.swift: tap + private
@@ -47,7 +47,7 @@ private func defaultOutputMainSubDeviceUID() -> String? {
 }
 
 /// Is anything (any process) running IO on the default output device right now?
-/// True when some process other than HapticGlow is playing audio. The tap excludes our own process,
+/// True when some process other than Halolume is playing audio. The tap excludes our own process,
 /// and the key-sound engine keeps the output device running, so "device running somewhere" alone
 /// would make the watchdog treat our own idle output as a stalled tap and rebuild it in a loop.
 private func outputIsRunning() -> Bool {
@@ -187,7 +187,12 @@ final class SystemAudioTap: @unchecked Sendable {
     init() {
         // Battery / Low Power Mode changes the watchdog's timer leeway.
         powerObserver = NotificationCenter.default.addObserver(forName: PowerState.didChange, object: nil, queue: nil) { [weak self] _ in
-            self?.setupQueue.async { if self?.watchdog != nil { self?.startWatchdog() } }
+            self?.setupQueue.async {
+                guard let self else { return }
+                if self.watchdog != nil { self.startWatchdog() }
+                // Battery saver trades ~8 ms of capture latency for 4x fewer IO wakeups in coreaudiod and here.
+                if let r = self.resources, r.aggregateID != AudioObjectID(kAudioObjectUnknown) { self.requestSmallBuffer(r.aggregateID) }
+            }
         }
     }
 
@@ -332,9 +337,9 @@ final class SystemAudioTap: @unchecked Sendable {
         let exclude: [AudioObjectID] = ownProcessObject().map { [$0] } ?? []
         excludedSelf = !exclude.isEmpty
         excludedObject = exclude.first ?? AudioObjectID(kAudioObjectUnknown)
-        Log.write("[tap] build (\(trigger)): own audio \(excludedSelf ? "excluded (process object \(excludedObject))" : "not excluded yet (no process object; rebuilds once HapticGlow plays audio)"), output \(outUID)")
+        Log.write("[tap] build (\(trigger)): own audio \(excludedSelf ? "excluded (process object \(excludedObject))" : "not excluded yet (no process object; rebuilds once Halolume plays audio)"), output \(outUID)")
         let desc = CATapDescription(monoGlobalTapButExcludeProcesses: exclude)
-        desc.name = "HapticGlow"
+        desc.name = "Halolume"
         desc.isPrivate = true
         desc.muteBehavior = .unmuted
         var tapID = AudioObjectID(kAudioObjectUnknown)
@@ -366,7 +371,7 @@ final class SystemAudioTap: @unchecked Sendable {
 
         func makeAggDesc(mainUID: String) -> [String: Any] {
             [
-                kAudioAggregateDeviceNameKey: "HapticGlow Audio Tap",
+                kAudioAggregateDeviceNameKey: "Halolume Audio Tap",
                 kAudioAggregateDeviceUIDKey: UUID().uuidString,
                 kAudioAggregateDeviceIsPrivateKey: true,
                 kAudioAggregateDeviceIsStackedKey: false,
@@ -450,16 +455,16 @@ final class SystemAudioTap: @unchecked Sendable {
         return true
     }
 
-    /// Asks the aggregate for a 128-frame IO buffer (lower capture latency). The device may clamp or refuse;
-    /// the size actually in effect is logged once per build.
+    /// Asks the aggregate for a small IO buffer: 128 frames on mains (lower capture latency), 512 on battery
+    /// saver (far fewer wakeups). The device may clamp or refuse; the size in effect is logged.
     private func requestSmallBuffer(_ dev: AudioObjectID) {
         var a = gAddr(kAudioDevicePropertyBufferFrameSize)
-        var want: UInt32 = 128
+        var want: UInt32 = PowerState.shared.saver ? 512 : 128
         let st = AudioObjectSetPropertyData(dev, &a, 0, nil, UInt32(MemoryLayout<UInt32>.size), &want)
         var got: UInt32 = 0
         var sz = UInt32(MemoryLayout<UInt32>.size)
         let gs = AudioObjectGetPropertyData(dev, &a, 0, nil, &sz, &got)
-        Log.write("[tap] IO buffer frames: requested 128, set status \(st), actual \(gs == noErr ? String(got) : "unknown")")
+        Log.write("[tap] IO buffer frames: requested \(want), set status \(st), actual \(gs == noErr ? String(got) : "unknown")")
     }
 
     // MARK: watchdog

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Main window: split view, unified toolbar, detail switch, toast and sheets.
 import SwiftUI
@@ -40,6 +40,7 @@ struct RootView: View {
         case .haptics: HapticsView()
         case .sounds: SoundsView()
         case .audio: AudioInputView()
+        case .wallpaper: WallpaperPage()
         case .permissions: PermissionsView()
         case .settings: SettingsView()
         }

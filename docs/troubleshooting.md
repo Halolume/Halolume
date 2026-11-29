@@ -1,24 +1,24 @@
 # Troubleshooting
 
-The log is at `~/Library/Logs/HapticGlow/hapticglow.log`. It records engine status, capture state, backlight write timing and dimming state. The Dashboard and Audio Input pages show the same status live.
+The log is at `~/Library/Logs/Halolume/hapticglow.log`. It records engine status, capture state, backlight write timing and dimming state. The Dashboard and Audio Input pages show the same status live.
 
 ## The first launch is blocked
 
 Release builds are ad-hoc signed and not notarized. Right-click the app, choose Open, then Open again. If that does not work:
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/HapticGlow.app
+xattr -dr com.apple.quarantine /Applications/Halolume.app
 ```
 
 ## Permissions
 
-**Key sounds or typing glow do nothing.** Open the Permissions page. If Input Monitoring is not granted, press Request Access, switch HapticGlow on in System Settings, then press Relaunch. macOS applies Input Monitoring only after an app restarts.
+**Key sounds or typing glow do nothing.** Open the Permissions page. If Input Monitoring is not granted, press Request Access, switch Halolume on in System Settings, then press Relaunch. macOS applies Input Monitoring only after an app restarts.
 
-**The grant is on but nothing works after a rebuild.** This only affects builds you compile yourself. An ad-hoc signature changes on every build, so macOS treats each build as a new app. Remove HapticGlow from the Input Monitoring list with the minus button and add it again, or sign your builds with a stable certificate (see [building](building.md#signing)).
+**The grant is on but nothing works after a rebuild.** This only affects builds you compile yourself. An ad-hoc signature changes on every build, so macOS treats each build as a new app. Remove Halolume from the Input Monitoring list with the minus button and add it again, or sign your builds with a stable certificate (see [building](building.md#signing)).
 
-**No audio capture.** Check System Audio Recording in Privacy & Security. If HapticGlow is already listed and enabled there, the grant belongs to an older build. Remove it with the minus button and reopen the app. If System Audio Tap keeps failing, switch the source on the Audio Input page to Screen Capture Audio and grant Screen Recording.
+**No audio capture.** Check System Audio Recording in Privacy & Security. If Halolume is already listed and enabled there, the grant belongs to an older build. Remove it with the minus button and reopen the app. If System Audio Tap keeps failing, switch the source on the Audio Input page to Screen Capture Audio and grant Screen Recording.
 
-**Auto haptics misses a browser tab.** When Auto haptics runs while a browser plays audio, macOS asks once for Automation permission so HapticGlow can read the active tab's URL. If you declined, toggle the browser on under Privacy & Security, Automation, or let Auto fall back to its speech-versus-music check.
+**Auto haptics misses a browser tab.** When Auto haptics runs while a browser plays audio, macOS asks once for Automation permission so Halolume can read the active tab's URL. If you declined, toggle the browser on under Privacy & Security, Automation, or let Auto fall back to its speech-versus-music check.
 
 ## The keyboard does not light up
 
@@ -45,7 +45,7 @@ The trackpad uses a private framework (MultitouchSupport) and can also break wit
 
 ## Music sounds muffled after using a call or a headset mic
 
-When a Bluetooth headset opens its microphone, macOS drops it to the 8 or 16 kHz call profile. Everything you hear turns thin and quiet. HapticGlow notices the drop and writes `call mode on` to the log. The headset triggers this drop, not the app. Close the app using the headset microphone, or pick another input device in System Settings, Sound, to restore the normal profile.
+When a Bluetooth headset opens its microphone, macOS drops it to the 8 or 16 kHz call profile. Everything you hear turns thin and quiet. Halolume notices the drop and writes `call mode on` to the log. The headset triggers this drop, not the app. Close the app using the headset microphone, or pick another input device in System Settings, Sound, to restore the normal profile.
 
 ## Key sounds arrive late or sound wrong
 
@@ -57,9 +57,9 @@ When a Bluetooth headset opens its microphone, macOS drops it to the 8 or 16 kHz
 
 - The link talks HID++ to the MX Keys family over Bluetooth LE. Opening the device needs Input Monitoring.
 - Turn on Logitech keyboard on the Glow page and check its status line.
-- To probe the keyboard from a terminal, run `open -n -W build/HapticGlow.app --args --logi-probe --test`. It changes only the backlight.
+- To probe the keyboard from a terminal, run `open -n -W build/Halolume.app --args --logi-probe --test`. It changes only the backlight.
 - The keyboard needs to be awake. Press a key first.
 
 ## Still stuck
 
-Open an issue at https://github.com/VA24d/HapticGlow/issues with your macOS version, Mac model and the last 50 lines of the log. Read the log before posting it: it can contain device names, the last 4 characters of a keyboard serial number and file or app names. Remove anything you do not want public.
+Open an issue at https://github.com/Halolume/Halolume/issues with your macOS version, Mac model and the last 50 lines of the log. Read the log before posting it: it can contain device names, the last 4 characters of a keyboard serial number and file or app names. Remove anything you do not want public.

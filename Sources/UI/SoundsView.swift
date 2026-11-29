@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Key Sounds: pack picker, mix controls, interactive mini keyboard, latency readout.
 import SwiftUI
@@ -20,7 +20,7 @@ struct SoundsView: View {
                 PageHeader(title: "Key Sounds", subtitle: "Mechanical keyboard sounds for every key you press, placed by position.")
                 if AppModel.silentLaunch && !SnapshotMode.active {
                     ScreenNotice(symbol: "speaker.slash", title: "Key sounds are off for this session",
-                                 message: "Key sounds are off for this session (started in test mode). Relaunch HapticGlow to turn them on.",
+                                 message: "Key sounds are off for this session (started in test mode). Relaunch Halolume to turn them on.",
                                  actionTitle: "Relaunch", action: { relaunchApp() })
                 }
                 packs
@@ -38,7 +38,7 @@ struct SoundsView: View {
             SectionHeader("Sound pack")
             if model.packs.isEmpty {
                 ScreenNotice(symbol: "speaker.slash", title: "No sound packs found",
-                             message: "Reinstall HapticGlow to restore the bundled packs.", actionTitle: nil, action: nil)
+                             message: "Reinstall Halolume to restore the bundled packs.", actionTitle: nil, action: nil)
             } else {
                 let pinned = model.packs.filter { pins.isPinned($0.id) }
                 let others = model.packs.filter { !pins.isPinned($0.id) }

@@ -1,4 +1,4 @@
-# HapticGlow documentation
+# Halolume documentation
 
 | Page | Read it if you want to |
 |---|---|

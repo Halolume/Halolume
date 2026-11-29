@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Audio Input: live capture diagnostics, band meters, and backlight diagnostics.
 import SwiftUI
@@ -11,7 +11,7 @@ struct AudioInputView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Space.xl) {
                 HStack(alignment: .firstTextBaseline) {
-                    PageHeader(title: "Audio Input", subtitle: "Live view of what HapticGlow hears and what it does with it.")
+                    PageHeader(title: "Audio Input", subtitle: "Live view of what Halolume hears and what it does with it.")
                     StatusChip(text: model.audioState.label, status: model.audioState.engineStatus)
                 }
 
@@ -152,7 +152,7 @@ private struct BacklightBlock: View {
             row("Idle dim suspended", d.idleDimSuspended ? "Yes" : "No", d.idleDimSuspended ? .ok : .neutral, "The 5 s idle dim is held off while running")
             row("Auto brightness", d.autoBrightness ? "On" : "Off", d.autoBrightness ? .warn : .ok, "Ambient sensor control, disabled while running")
             row("System level", "\(d.systemPct)%", .neutral, "What macOS reports right now")
-            row("Last written", "\(d.lastWrittenPct)%", .neutral, "Last level HapticGlow sent")
+            row("Last written", "\(d.lastWrittenPct)%", .neutral, "Last level Halolume sent")
             row("Writes", "\(d.writes)  (\(d.skipped) skipped)", .neutral, "Deduplicated to 8-bit steps")
             row("Avg write", "\(d.avgWriteMicros) µs", .neutral, "Cost of one hardware write")
         }

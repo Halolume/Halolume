@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for looking at HapticGlow. Small, focused pull requests are easiest to review.
+Thanks for looking at Halolume. Small, focused pull requests are easiest to review.
 
 ## Build
 
@@ -8,7 +8,7 @@ You need macOS 26 or later on Apple Silicon and the Swift 6.2 Command Line Tools
 
 ```sh
 ./build.sh typecheck   # fast compile check, no app bundle
-./build.sh release     # builds build/HapticGlow.app
+./build.sh release     # builds build/Halolume.app
 ```
 
 `./build.sh install` copies the app to /Applications. Quit a running copy first. Use `--silent` when you launch a development build so key sounds stay quiet while you test.
@@ -16,7 +16,7 @@ You need macOS 26 or later on Apple Silicon and the Swift 6.2 Command Line Tools
 ## Before you open a pull request
 
 - `./build.sh typecheck` passes.
-- You tried the area you changed. For the MX Keys code, `open -n -W build/HapticGlow.app --args --logi-probe --test` runs the probe.
+- You tried the area you changed. For the MX Keys code, `open -n -W build/Halolume.app --args --logi-probe --test` runs the probe.
 - You did not lower key-sound latency, audio-to-light sync or onset detection quality. Changes to the trackpad motor must keep the safety governor in force.
 - No new network code. The app has none, and [PRIVACY.md](PRIVACY.md) depends on that.
 
@@ -37,7 +37,7 @@ There is no contributor license agreement and no sign-off line. By submitting a 
 
 ## Attribution rule
 
-If you distribute a copy or fork, keep [NOTICE.md](NOTICE.md) and the notice "HapticGlow by Vijay A (https://github.com/VA24d/HapticGlow)". If you distribute a work based on HapticGlow, keep the notice in its legal notices, its NOTICE file and any About screen, as [NOTICE.md](NOTICE.md) requires. Add your own copyright line for your changes if you like, but do not remove the original. Keep third-party licenses (for example `Sounds/LICENSE-kbsim.txt`) with the files they cover.
+If you distribute a copy or fork, keep [NOTICE.md](NOTICE.md) and the notice "Halolume by Vijay A (https://github.com/Halolume/Halolume)". If you distribute a work based on Halolume, keep the notice in its legal notices, its NOTICE file and any About screen, as [NOTICE.md](NOTICE.md) requires. Add your own copyright line for your changes if you like, but do not remove the original. Keep third-party licenses (for example `Sounds/LICENSE-kbsim.txt`) with the files they cover.
 
 Please do not add automated-tool attribution lines, co-author trailers or similar credit to commits, code or docs. Credit goes to the people who wrote the change.
 

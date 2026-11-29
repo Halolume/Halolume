@@ -37,18 +37,18 @@ jobs:
 
       - name: Verify bundle
         run: |
-          codesign --verify --deep --strict build/HapticGlow.app
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/HapticGlow.app/Contents/Info.plist
+          codesign --verify --deep --strict build/Halolume.app
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/Halolume.app/Contents/Info.plist
 
       - name: Package DMG
-        run: scripts/make_dmg.sh build/HapticGlow.app build/HapticGlow-ci.dmg
+        run: scripts/make_dmg.sh build/Halolume.app build/Halolume-ci.dmg
 
       - name: Zip app
-        run: ditto -c -k --keepParent build/HapticGlow.app build/HapticGlow-app.zip
+        run: ditto -c -k --keepParent build/Halolume.app build/Halolume-app.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: HapticGlow-app
-          path: build/HapticGlow-app.zip
+          name: Halolume-app
+          path: build/Halolume-app.zip
           if-no-files-found: error
           retention-days: 14

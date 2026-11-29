@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
-// HapticGlow - Force Touch trackpad motor driver.
+// Halolume - Force Touch trackpad motor driver.
 // Ported from nospeaker (MIT, os6 / Cody Collier): MultitouchSupport dlopen, actuator open and the
 // actuation dictionary format (BaseWaveform amplitude 0, Sine tones summing to 1, loudness = level arg).
 import Foundation
@@ -147,7 +147,7 @@ struct MotorGovernor {
         } else if consecFails >= MotorLimits.stallFailures {
             status.stalled = true; status.stallReason = "actuator returned status \(rc) \(consecFails) times"
         }
-        if status.stalled { NSLog("HapticGlow: haptics stopped (%@)", status.stallReason) }
+        if status.stalled { NSLog("Halolume: haptics stopped (%@)", status.stallReason) }
     }
 }
 

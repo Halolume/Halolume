@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
 // Permissions screen: System Audio Recording + Input Monitoring.
 import SwiftUI
@@ -23,13 +23,13 @@ struct PermissionsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Space.xl) {
                 PageHeader(title: "Permissions",
-                           subtitle: "HapticGlow needs system audio access and Input Monitoring. Everything stays on this Mac.")
+                           subtitle: "Halolume needs system audio access and Input Monitoring. Everything stays on this Mac.")
 
                 PermissionRow(
                     title: "System Audio Recording",
-                    detail: "Used by the System Audio Tap source. Lets HapticGlow hear what your Mac plays so the glow and haptics follow the music. Audio is analysed in memory for levels only. It is never recorded, stored or sent anywhere."
+                    detail: "Used by the System Audio Tap source. Lets Halolume hear what your Mac plays so the glow and haptics follow the music. Audio is analysed in memory for levels only. It is never recorded, stored or sent anywhere."
                         + (model.audioState == .needsPermission
-                           ? " Already switched on? That entry belongs to an older build: select HapticGlow under System Audio Recording Only, remove it with −, then reopen HapticGlow."
+                           ? " Already switched on? That entry belongs to an older build: select Halolume under System Audio Recording Only, remove it with −, then reopen Halolume."
                            : ""),
                     symbol: "waveform",
                     status: model.audioState.engineStatus,
@@ -40,7 +40,7 @@ struct PermissionsView: View {
 
                 PermissionRow(
                     title: "Screen & System Audio Recording",
-                    detail: "Only needed when the audio source is Screen Capture Audio. HapticGlow uses the screen recording API for its audio stream and never reads or stores your screen.",
+                    detail: "Only needed when the audio source is Screen Capture Audio. Halolume uses the screen recording API for its audio stream and never reads or stores your screen.",
                     symbol: "rectangle.dashed.badge.record",
                     status: screenGranted ? .running : .needsPermission("Screen Recording"),
                     chip: screenGranted ? "Granted" : "Not granted"
@@ -53,7 +53,7 @@ struct PermissionsView: View {
 
                 PermissionRow(
                     title: "Input Monitoring",
-                    detail: "Lets HapticGlow see key presses for typing glow and key sounds. Only the key position and timing are used; what you type is never read or stored.",
+                    detail: "Lets Halolume see key presses for typing glow and key sounds. Only the key position and timing are used; what you type is never read or stored.",
                     symbol: "keyboard",
                     status: model.hasInputMonitoring ? .running : .needsPermission("Input Monitoring"),
                     chip: model.hasInputMonitoring ? "Granted" : "Not granted"
@@ -69,12 +69,12 @@ struct PermissionsView: View {
                         Image(systemName: "arrow.clockwise").foregroundStyle(Theme.textSecondary).frame(width: 18)
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Changed a permission?").font(Theme.Font.label)
-                            Text("macOS applies Input Monitoring only after an app restarts. If a key press does not register after you allow it, relaunch HapticGlow.")
+                            Text("macOS applies Input Monitoring only after an app restarts. If a key press does not register after you allow it, relaunch Halolume.")
                                 .font(Theme.Font.caption).foregroundStyle(Theme.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 12)
-                        Button("Relaunch HapticGlow") { relaunchApp() }.controlSize(.small)
+                        Button("Relaunch Halolume") { relaunchApp() }.controlSize(.small)
                     }
                 }
             }

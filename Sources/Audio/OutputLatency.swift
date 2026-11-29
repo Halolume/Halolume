@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright 2026 Vijay A. HapticGlow: https://github.com/VA24d/HapticGlow
+// Copyright 2026 Vijay A. Halolume (formerly HapticGlow): https://github.com/Halolume/Halolume
 // Additional attribution terms under GPLv3 section 7(b): see NOTICE.md.
-// HapticGlow — default output device latency (capture -> ear delay).
+// Halolume — default output device latency (capture -> ear delay).
 //
 // The process tap sees samples before the output device plays them. Total delay to the ear is
 //   (device latency + safety offset + buffer frames + stream latency) / sample rate.
