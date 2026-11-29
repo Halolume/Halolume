@@ -349,6 +349,19 @@ enum LockScreenExporter {
         let total = Int64((totalClipDuration.seconds * Double(fps)).rounded())
         let srcFps = max(24, min(Int32(nominal > 0 ? nominal.rounded() : 30), 60))
 
+        let hevc = try await track.load(.formatDescriptions).contains { CMFormatDescriptionGetMediaSubType($0) == kCMVideoCodecType_HEVC }
+        if LockScreenPassthrough.eligible(fill: fit == .fill, width: natural.width, height: natural.height,
+                                          upright: transform.isIdentity, hevc: hevc, fps: Double(nominal)) {
+            do {
+                try await passthroughVideo(track, clip: clip, repeats: repCount, to: mov)
+                Log.write("[wallpaper] lock screen: copied the 4K HEVC video without re-encoding (\(repCount)x \(Int(clip.seconds)) s)")
+                return
+            } catch {
+                try? FileManager.default.removeItem(at: mov)
+                Log.write("[wallpaper] lock screen: copy without re-encoding failed (\(error.localizedDescription)), encoding instead")
+            }
+        }
+
         try await write(to: mov, ticks: total) {
             let syncAsset = AVURLAsset(url: url)
             guard let syncTrack = syncAsset.tracks(withMediaType: .video).first else { throw LockScreenExportError.unreadable }
@@ -404,6 +417,23 @@ enum LockScreenExporter {
                 return (converted!, tick)
             }
         }
+    }
+
+    /// Repeats the source's compressed frames into the loop: seconds instead of a full 4K encode.
+    private static func passthroughVideo(_ track: AVAssetTrack, clip: CMTime, repeats: Int, to mov: URL) async throws {
+        let comp = AVMutableComposition()
+        guard let ct = comp.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) else {
+            throw LockScreenExportError.unreadable
+        }
+        var at = CMTime.zero
+        for _ in 0..<repeats {
+            try ct.insertTimeRange(CMTimeRange(start: .zero, duration: clip), of: track, at: at)
+            at = CMTimeAdd(at, clip)
+        }
+        guard let session = AVAssetExportSession(asset: comp, presetName: AVAssetExportPresetPassthrough) else {
+            throw LockScreenExportError.writer("the passthrough exporter is unavailable")
+        }
+        try await session.export(to: mov, as: .mov)
     }
 
     private static func videoPreview(_ mov: URL, region: CGRect, to heic: URL) async throws {

@@ -205,14 +205,15 @@ struct WallpaperPage: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Animated lock screen").font(Theme.Font.label).foregroundStyle(Theme.textPrimary)
-                    Text("Exports a 4K, 60 fps video loop (~20 s) and adds it to macOS's Aerial list; pick it in System Settings. Or use a still, which is set for you.")
+                    Text("Exports a 4K, 30 fps video loop and adds it to macOS's Aerial list; pick it in System Settings. Pick the Halolume group there and the lock screen follows the current wallpaper. Or use a still, which is set for you.")
                         .font(Theme.Font.caption).foregroundStyle(Theme.textTertiary)
                 }
                 Spacer()
                 if lockBusy { ProgressView().controlSize(.small) }
                 Button("Use on Lock Screen") { runLock(openSettings: true) { try await LockScreenInstaller.install(item: item, mediaURL: library.mediaURL(item),
                         fit: model.wallpaper.fitOverrides[item.id] ?? item.defaultFit, screen: NSScreen.main) } }
-                    .controlSize(.small).disabled(lockBusy)
+                    .controlSize(.small).disabled(lockBusy || followsLive)
+                    .help(followsLive ? "The Halolume group is the Desktop choice, so the lock screen already plays the current wallpaper." : "")
                 Button("Use Still on Lock Screen") { runLock { try await LockScreenInstaller.useStill(item: item, stillURL: library.stillURL(item.id),
                         fit: model.wallpaper.fitOverrides[item.id] ?? item.defaultFit, screen: NSScreen.main) } }
                     .controlSize(.small).disabled(lockBusy)
@@ -235,9 +236,14 @@ struct WallpaperPage: View {
 
     private func refreshDesktopChoice() { desktopChoice = SnapshotMode.active ? nil : engine.desktopChoice() }
 
+    private var followsLive: Bool {
+        guard let c = desktopChoice, c.isAerial, c.isOurs else { return false }
+        return LockScreenCatalog.followsLive(choiceID: c.assetID)
+    }
+
     @ViewBuilder private var lockStatusLine: some View {
         if let c = desktopChoice {
-            if c.isAerial && c.isOurs && LockScreenCatalog.followsLive(choiceID: c.assetID) {
+            if followsLive {
                 note("info", "Desktop choice is the Halolume group: the lock screen plays the current wallpaper and updates when it changes.")
             } else if c.isAerial && c.isOurs {
                 note("info", "Desktop choice is a Halolume clip: it plays on the lock screen.")

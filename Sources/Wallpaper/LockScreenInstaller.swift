@@ -156,23 +156,28 @@ enum LockScreenInstaller {
         let stamp = "\(item.id)|\(fit.rawValue)|\((attrs?[.size] as? NSNumber)?.intValue ?? 0)|\(Int((attrs?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0))"
         let id = LockScreenCatalog.liveAssetID
         let current = try? Data(contentsOf: userManifest)
-        if loadState().live == stamp, LockScreenCatalog.installedIDs(in: current) == [id] { return false }
+        let fm = FileManager.default
+        let video = userVideos.appendingPathComponent("\(id).mov")
+        let preview = userSnapshots.appendingPathComponent("\(id).heic"), thumb = userThumbs.appendingPathComponent("\(id).png")
+        let installed = LockScreenCatalog.installedIDs(in: current)
+        // Same wallpaper already in the live entry: at most drop extra Halolume entries, no export.
+        let reuse = loadState().live == stamp && installed.contains(id) && fm.fileExists(atPath: video.path) && fm.fileExists(atPath: preview.path)
+        if reuse && installed == [id] { return false }
         guard let userData = current else { throw LockScreenError.failed("The Aerial catalog could not be read, so nothing was changed.") }
         do { try LockScreenCatalog.checkUserSchema(userData) } catch { throw LockScreenError.failed(error.localizedDescription) }
 
         let stage = try makeStage()
         defer { try? FileManager.default.removeItem(at: stage) }
-        Log.write("[wallpaper] lock screen follows: exporting \(item.title) into the live entry \(id.prefix(8))")
-        let files: (mov: URL, preview: URL)
-        do { files = try await LockScreenExporter.export(item: item, mediaURL: mediaURL, fit: fit, size: LockScreenExporter.targetSize(screen: screen), id: id, into: stage) }
-        catch { throw LockScreenError.failed(error.localizedDescription) }
-        try Task.checkCancellation()
+        var files: (mov: URL, preview: URL)?
+        if !reuse {
+            Log.write("[wallpaper] lock screen follows: exporting \(item.title) into the live entry \(id.prefix(8))")
+            do { files = try await LockScreenExporter.export(item: item, mediaURL: mediaURL, fit: fit, size: LockScreenExporter.targetSize(screen: screen), id: id, into: stage) }
+            catch { throw LockScreenError.failed(error.localizedDescription) }
+            try Task.checkCancellation()
+        }
 
         // Re-read: the catalog may have changed while the export ran.
         guard let latest = try? Data(contentsOf: userManifest) else { throw LockScreenError.failed("The Aerial catalog could not be read, so nothing was changed.") }
-        let fm = FileManager.default
-        let video = userVideos.appendingPathComponent("\(id).mov")
-        let preview = userSnapshots.appendingPathComponent("\(id).heic"), thumb = userThumbs.appendingPathComponent("\(id).png")
         let links = LockScreenCatalog.Links(video: video.absoluteURL.absoluteString, preview: preview.absoluteURL.absoluteString)
         let others: [String], newManifest: Data
         do {
@@ -185,11 +190,13 @@ enum LockScreenInstaller {
             try fm.createDirectory(at: userVideos, withIntermediateDirectories: true)
             try fm.createDirectory(at: userSnapshots, withIntermediateDirectories: true)
             try fm.createDirectory(at: userThumbs, withIntermediateDirectories: true)
-            try replace(video, with: files.mov)
-            try replace(preview, with: files.preview)
-            if let src = CGImageSourceCreateWithURL(files.preview as CFURL, nil), let img = CGImageSourceCreateImageAtIndex(src, 0, nil),
-               let small = WallpaperLibrary.downsample(img, maxPixel: 480) {
-                WallpaperLibrary.writePNG(small, to: thumb)
+            if let files {
+                try replace(video, with: files.mov)
+                try replace(preview, with: files.preview)
+                if let src = CGImageSourceCreateWithURL(files.preview as CFURL, nil), let img = CGImageSourceCreateImageAtIndex(src, 0, nil),
+                   let small = WallpaperLibrary.downsample(img, maxPixel: 480) {
+                    WallpaperLibrary.writePNG(small, to: thumb)
+                }
             }
             try newManifest.write(to: userManifest, options: .atomic)
         } catch {

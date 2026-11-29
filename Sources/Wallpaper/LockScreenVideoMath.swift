@@ -95,3 +95,12 @@ enum VideoLuma {
     /// Sampling period: 15 Hz, 8 Hz on battery saver.
     static func interval(saver: Bool) -> Double { saver ? 1.0 / 8 : 1.0 / 15 }
 }
+
+enum LockScreenPassthrough {
+    /// A video can be copied into the lock-screen loop without re-encoding when the export would not change a pixel:
+    /// HEVC, already 3840x2160 and upright, filled (fill of a 16:9 4K frame into the 4K canvas is the identity for any
+    /// screen shape), at a normal frame rate.
+    static func eligible(fill: Bool, width: Double, height: Double, upright: Bool, hevc: Bool, fps: Double) -> Bool {
+        fill && upright && hevc && width == 3840 && height == 2160 && fps >= 23.5 && fps <= 60.5
+    }
+}

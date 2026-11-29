@@ -46,6 +46,14 @@ import Foundation
         check(!LockScreenCatalog.followsLive(choiceID: ours) && !LockScreenCatalog.followsLive(choiceID: nil), "single clip does not follow")
         check(LockScreenCatalog.liveAssetID == LockScreenCatalog.assetID(for: "halolume.live"), "live id stable")
 
+        // Passthrough only when re-encoding would not change a pixel.
+        check(LockScreenPassthrough.eligible(fill: true, width: 3840, height: 2160, upright: true, hevc: true, fps: 30), "4K HEVC fill copies")
+        check(!LockScreenPassthrough.eligible(fill: false, width: 3840, height: 2160, upright: true, hevc: true, fps: 30), "fit mode re-encodes")
+        check(!LockScreenPassthrough.eligible(fill: true, width: 1920, height: 1080, upright: true, hevc: true, fps: 30), "1080p re-encodes")
+        check(!LockScreenPassthrough.eligible(fill: true, width: 3840, height: 2160, upright: true, hevc: false, fps: 30), "H.264 re-encodes")
+        check(!LockScreenPassthrough.eligible(fill: true, width: 3840, height: 2160, upright: false, hevc: true, fps: 30), "rotated re-encodes")
+        check(!LockScreenPassthrough.eligible(fill: true, width: 3840, height: 2160, upright: true, hevc: true, fps: 120), "120 fps re-encodes")
+
         // Pixel-art fit covers the screen; whole-number scale only when it crops at most 1% more.
         check(WallpaperLayout.pixelArtScale(content: CGSize(width: 640, height: 360), screenPixels: CGSize(width: 3840, height: 2160)) == 6, "640x360 on 4K is 6x")
         let k = WallpaperLayout.pixelArtScale(content: CGSize(width: 640, height: 360), screenPixels: CGSize(width: 3600, height: 2338))
